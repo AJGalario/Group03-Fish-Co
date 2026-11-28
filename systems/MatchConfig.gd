@@ -15,7 +15,8 @@ enum BackgroundTheme { DEEP_OCEAN, CORAL_REEF, SUNKEN_RUINS, MIDNIGHT_TRENCH }
 	"res://scenes/minigames/mg_flappy_fish/FlappyFish.tscn",
 	"res://scenes/minigames/mg_debris_dash/DebrisDash.tscn",
 	"res://scenes/minigames/mg_pellet_catch/PelletCatch.tscn",
-	"res://scenes/minigames/mg_puffer_panic/PufferPanic.tscn"
+	"res://scenes/minigames/mg_puffer_panic/PufferPanic.tscn",
+	"res://scenes/minigames/mg_pellet_launch/PelletLaunch.tscn"
 ]
 
 # Bot settings
@@ -43,6 +44,7 @@ func get_bg_color() -> Color:
 func duplicate_config() -> MatchConfig:
 	var copy = MatchConfig.new()
 	copy.round_time = round_time
+	copy.round_time_customized = round_time_customized
 	copy.background_theme = background_theme
 	copy.enabled_minigames = enabled_minigames.duplicate()
 	copy.bot_count = bot_count

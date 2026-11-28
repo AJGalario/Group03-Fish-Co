@@ -18,18 +18,7 @@ func _ready() -> void:
 	_build_next_button()
 
 func _build_ambience() -> void:
-	var bg: TextureRect = TextureRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.z_index = -2
-	add_child(bg)
-	UIHelpers.apply_ocean_gradient(bg)
-
-	var bubbles: Control = Control.new()
-	bubbles.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bubbles.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bubbles.z_index = -1
-	add_child(bubbles)
-	UIHelpers.spawn_bubbles(bubbles, BUBBLE_TEXTURE, 8, Vector2(1920, 1080))
+	UIHelpers.build_aquarium_backdrop(self, Color(0.02, 0.12, 0.22, 0.35), 10)
 
 func _build_header() -> void:
 	var header: Label = UIHelpers.make_title_label(
@@ -46,28 +35,31 @@ func render_scores() -> void:
 	for child in scores_container.get_children():
 		child.queue_free()
 
-	# Sort by total score; the leader is the round's winner (ties possible)
+	# Announce the actual winner(s) of this round (using GameManager.last_round_ranks),
+	# then display cumulative standings sorted by total_score.
+	if GameManager.last_round_tie:
+		var t: Label = UIHelpers.make_sub_label("IT'S A TIE THIS ROUND!", 34, UIHelpers.ORANGE)
+		scores_container.add_child(t)
+	elif not GameManager.last_round_ranks.is_empty():
+		var round_winner: PlayerData = GameManager.get_player_data(GameManager.last_round_ranks[0])
+		if round_winner:
+			var w_color: Color = round_winner.get_color()
+			var crown: Label = UIHelpers.make_title_label("%s WINS THE ROUND!" % round_winner.player_name.to_upper(), 40)
+			crown.add_theme_color_override("font_color", w_color)
+			scores_container.add_child(crown)
+
+	# Cumulative scoreboard with player colors and points earned this round
 	var sorted_players: Array = GameManager.players.duplicate()
 	sorted_players.sort_custom(func(a: PlayerData, b: PlayerData) -> bool:
 		return a.total_score > b.total_score)
 
-	var tie: bool = sorted_players.size() > 1 \
-		and sorted_players[0].total_score == sorted_players[1].total_score
-
-	if tie:
-		var t: Label = UIHelpers.make_sub_label("IT'S A TIE! BOTH FISH SHINE!", 34, UIHelpers.ORANGE)
-		scores_container.add_child(t)
-	else:
-		var winner: PlayerData = sorted_players[0]
-		var w_color: Color = UIHelpers.P1_COLOR if winner.player_id == 0 else UIHelpers.P2_COLOR
-		var crown: Label = UIHelpers.make_title_label("%s WINS THE ROUND!" % winner.player_name.to_upper(), 40)
-		crown.add_theme_color_override("font_color", w_color)
-		scores_container.add_child(crown)
-
-	# Cumulative scoreboard with player colors
 	for p in sorted_players:
-		var p_color: Color = UIHelpers.P1_COLOR if p.player_id == 0 else UIHelpers.P2_COLOR
+		var p_color: Color = p.get_color()
 		var chip: HBoxContainer = UIHelpers.make_score_chip(p.player_name, p.total_score, p_color)
+		var gained: int = GameManager.last_round_points.get(p.player_id, 0)
+		if gained > 0:
+			var delta_lbl: Label = UIHelpers.make_sub_label("(+%d)" % gained, 22, UIHelpers.GREEN)
+			chip.add_child(delta_lbl)
 		scores_container.add_child(chip)
 		# Animate the chip sliding in
 		chip.modulate.a = 0.0

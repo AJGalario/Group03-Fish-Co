@@ -36,14 +36,14 @@ func _ready() -> void:
 	is_team_mode = (p_count == 4)
 
 	if is_team_mode:
-		minigame_instructions = "2v2 TANK LEAP! Hold Space/Enter to CHARGE from the depths!\nDive nose-down on re-entry or suffer a 2s belly flop stun!"
+		minigame_instructions = "2v2 TANK LEAP! Hold Space/Enter deep & RELEASE to LAUNCH! Hold DOWN to DIVE!"
 		minigame_objective = "Charge deep launches to snatch high pellets! Avoid belly flops!"
 	else:
-		minigame_instructions = "SOLO LEAP! Hold Space/Enter to CHARGE from the depths!\nDive nose-down on re-entry or suffer a 2s belly flop stun!"
+		minigame_instructions = "SOLO LEAP! Hold Space/Enter deep & RELEASE to LAUNCH! Hold DOWN to DIVE!"
 		minigame_objective = "Charge deep launches to snatch pellets! Avoid belly flops!"
 
-	minigame_controls_p1 = "WASD to swim/dive, Hold Space to Charge Launch"
-	minigame_controls_p2 = "Arrows to swim/dive, Hold Enter to Charge Launch"
+	minigame_controls_p1 = "WASD to swim/dive, Space to Charge"
+	minigame_controls_p2 = "Arrows to swim/dive, Enter to Charge"
 
 	super._ready()
 	_build_tanks_environment()
@@ -260,7 +260,7 @@ func _spawn_pellet(tank_idx: int) -> void:
 		pellet.tank_max_x = 1760.0
 
 	var spawn_x = randf_range(pellet.tank_min_x, pellet.tank_max_x)
-	var spawn_y = randf_range(160.0, WATER_SURFACE_Y - 90.0)
+	var spawn_y = randf_range(185.0, WATER_SURFACE_Y - 85.0)
 	pellet.position = Vector2(spawn_x, spawn_y)
 	pellet.base_y = spawn_y
 
@@ -434,22 +434,23 @@ func finish_minigame() -> void:
 	is_active = false
 
 	var ranked_pids: Array = []
+	var is_tie: bool = false
 
 	if is_team_mode:
 		# 4-player team outcome: whichever team ate the most pellets wins!
 		if team_scores[0] > team_scores[1]:
-			# Team 1 wins
 			ranked_pids = [0, 1, 2, 3]
 		elif team_scores[1] > team_scores[0]:
-			# Team 2 wins
 			ranked_pids = [2, 3, 0, 1]
 		else:
-			# Team tie: give equal rank
 			ranked_pids = [0, 1, 2, 3]
+			is_tie = true
 	else:
 		# 2-3 players solo ranking by highest pellets eaten
 		var sorted_pids = player_scores.keys()
 		sorted_pids.sort_custom(func(a, b): return player_scores[a] > player_scores[b])
 		ranked_pids = sorted_pids
+		if ranked_pids.size() >= 2 and player_scores[ranked_pids[0]] == player_scores[ranked_pids[1]]:
+			is_tie = true
 
-	GameManager.call_deferred("complete_minigame", ranked_pids)
+	GameManager.call_deferred("complete_minigame", ranked_pids, is_tie)

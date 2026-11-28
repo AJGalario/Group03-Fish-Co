@@ -21,6 +21,9 @@ const GREEN := Color("49db78")          # success / progress fill
 const P1_COLOR := Color("ffd166")       # warm golden yellow
 const P2_COLOR := Color("06d6a0")       # vivid teal-green
 
+const AQUARIUM_TANK_BG := preload("res://assets/generated/aquarium_tank_bg.png")
+const UI_BUBBLE_TEX := preload("res://assets/generated/ui_bubble.png")
+
 # --- GRADIENT BACKDROPS ---
 
 # Fills `rect` with a vertical deep-water gradient.
@@ -38,6 +41,47 @@ static func apply_ocean_gradient(rect: TextureRect) -> void:
 	rect.texture = mat
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_SCALE
+
+# Builds an authentic pet-shop aquarium tank backdrop: painted tank art,
+# optional match-theme water tint, animated overhead light shimmer, rising
+# bubbles, and subtle glass bezel highlights.
+static func build_aquarium_backdrop(parent: Node, tint_color: Color = Color(0, 0, 0, 0), bubble_count: int = 12) -> void:
+	var tank_art: TextureRect = TextureRect.new()
+	tank_art.texture = AQUARIUM_TANK_BG
+	tank_art.size = Vector2(1920, 1080)
+	tank_art.position = Vector2.ZERO
+	tank_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tank_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	tank_art.z_index = -20
+	tank_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(tank_art)
+
+	if tint_color.a > 0.01:
+		var tint_rect: ColorRect = ColorRect.new()
+		tint_rect.size = Vector2(1920, 1080)
+		tint_rect.color = tint_color
+		tint_rect.z_index = -19
+		tint_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(tint_rect)
+
+	# Subtle animated overhead tank-light shimmer
+	var shimmer: ColorRect = ColorRect.new()
+	shimmer.size = Vector2(960, 120)
+	shimmer.position = Vector2(480, 0)
+	shimmer.color = Color(0.75, 0.96, 1.0, 0.08)
+	shimmer.z_index = -18
+	shimmer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(shimmer)
+	var sh_tw: Tween = shimmer.create_tween().set_loops()
+	sh_tw.tween_property(shimmer, "color:a", 0.16, 2.6).set_trans(Tween.TRANS_SINE)
+	sh_tw.tween_property(shimmer, "color:a", 0.06, 2.6).set_trans(Tween.TRANS_SINE)
+
+	# Rising tank bubbles (including stream near the right filter tube)
+	var ambience: Node2D = Node2D.new()
+	ambience.z_index = -10
+	parent.add_child(ambience)
+	if UI_BUBBLE_TEX:
+		spawn_bubbles(ambience, UI_BUBBLE_TEX, bubble_count, Vector2(1920, 1080))
 
 # --- REUSABLE CONTROL FACTORIES ---
 

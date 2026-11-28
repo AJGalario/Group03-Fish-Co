@@ -9,6 +9,8 @@ extends Node2D
 @export var minigame_description: String = ""
 @export var minigame_controls_p1: String = "Use WASD"
 @export var minigame_controls_p2: String = "Use Arrow Keys"
+@export var minigame_controls_p3: String = ""
+@export var minigame_controls_p4: String = ""
 
 var time_remaining: float = 30.0
 var is_active: bool = false
@@ -22,24 +24,17 @@ var eliminated_order: Array = []
 
 # Minigame introduction & ready-up system states
 # 0 = INTRO: Show introduction and instructions
-# 1 = READY: Independently register player readiness, wait for both
+# 1 = READY: Independently register player readiness, wait for all humans
 # 2 = COUNTDOWN: 3-second countdown (gameplay DISABLED)
 # 3 = PLAYING: Full gameplay active
 var intro_state: int = 0 # 0=INTRO, 1=READY, 2=COUNTDOWN, 3=PLAYING
 
-var player_ready_1: bool = false
-var player_ready_2: bool = false
-var player_cancelled_1: bool = false
-var player_cancelled_2: bool = false
-# Per-player debounces: one player's key press must never swallow the other's
-var ready_debounce_1: float = 0.0
-var ready_debounce_2: float = 0.0
-# Brief window in the READY state that lets a player cancel before countdown
+var player_ready: Dictionary = {}       # player_id -> bool
+var ready_debounce: Dictionary = {}     # player_id -> float
 var ready_confirm_timer: float = 0.0
 var countdown_timer: float = 0.0
 
 const READY_CONFIRM_TIME: float = 1.0
-
 const READY_DEBOUNCE_TIME: float = 0.25
 
 @onready var hud: CanvasLayer = $HUD
@@ -48,8 +43,7 @@ const READY_DEBOUNCE_TIME: float = 0.25
 
 # Redesigned intro overlay (built in _build_intro_overlay)
 var intro_overlay: Control = null
-var intro_ready_chip_1: PanelContainer = null
-var intro_ready_chip_2: PanelContainer = null
+var intro_ready_chips: Dictionary = {}  # player_id -> PanelContainer
 var intro_status_label: Label = null
 
 func _ready() -> void:
@@ -82,30 +76,14 @@ func _ready() -> void:
 	_update_round_label()
 
 func _apply_background_theme() -> void:
-	# Unified visual direction: every minigame shares the main-menu ocean
-	# backdrop, tinted by the selected match theme for variety.
-	var art: TextureRect = TextureRect.new()
-	art.texture = load("res://assets/generated/menu_ocean_bg.png")
-	art.size = Vector2(1920, 1080)
-	art.position = Vector2.ZERO
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	art.z_index = -20
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(art)
+	# Authentic pet-shop aquarium tank backdrop tinted by match theme
+	var tint: Color = GameManager.match_config.get_bg_color() if GameManager.match_config else Color(0.05, 0.2, 0.34)
+	tint.a = 0.22
+	UIHelpers.build_aquarium_backdrop(self, tint, 9)
 
-	# Theme tint over the art (translucent, keeps the ocean look)
 	var bg = get_node_or_null("WaterBackground")
 	if bg and bg is ColorRect:
-		var tint: Color = GameManager.match_config.get_bg_color() if GameManager.match_config else Color(0.05, 0.2, 0.34)
-		tint.a = 0.25
-		bg.color = tint
-
-	# Gentle rising bubbles behind the gameplay
-	var ambience: Node2D = Node2D.new()
-	ambience.z_index = -10
-	add_child(ambience)
-	UIHelpers.spawn_bubbles(ambience, load("res://assets/generated/ui_bubble.png"), 7, Vector2(1920, 1080))
+		bg.color = Color(tint.r, tint.g, tint.b, 0.18)
 
 func setup_players() -> void:
 	surviving_player_ids.clear()
@@ -134,30 +112,6 @@ func _set_all_fish_physics(enabled: bool) -> void:
 		if child is FishPlayer:
 			child.set_physics_process(enabled)
 
-func start_countdown() -> void:
-	# This is called at the end of STATE 1 transition
-	is_active = false
-	if instructions_label:
-		instructions_label.visible = true
-
-	# 3-Second Visual Countdown
-	countdown_timer = 3.0
-	for count in [3, 2, 1]:
-		if instructions_label:
-			instructions_label.text = "%s\n\nStarting in %d..." % [minigame_instructions, count]
-		await get_tree().create_timer(1.0).timeout
-
-	if instructions_label:
-		instructions_label.text = "SWIM! 🚀"
-
-	# Enable fish physics and activate gameplay
-	_set_all_fish_physics(true)
-	is_active = true
-
-	await get_tree().create_timer(0.6).timeout
-	if instructions_label:
-		instructions_label.visible = false
-
 # Returns a friendly, human-readable key name for an input action,
 # e.g. "p1_action" -> "Space", "p2_action" -> "Enter".
 # Falls back to the raw action name if no key is bound.
@@ -171,80 +125,75 @@ func get_key_label(action: String) -> String:
 
 # Called ONCE when the minigame loads - never per-frame.
 func _reset_ready_flags() -> void:
-	player_ready_1 = false
-	player_ready_2 = false
-	player_cancelled_1 = false
-	player_cancelled_2 = false
-	ready_debounce_1 = 0.0
-	ready_debounce_2 = 0.0
+	player_ready.clear()
+	ready_debounce.clear()
+	for pd in GameManager.players:
+		# Bots are immediately ready so they never block round start
+		player_ready[pd.player_id] = pd.is_bot
+		ready_debounce[pd.player_id] = 0.0
 	ready_confirm_timer = 0.0
 
-func _process(delta: float) -> void:
-	# Minigame introduction & ready-up state machine
+func _all_players_ready() -> bool:
+	if GameManager.players.is_empty():
+		return false
+	for pd in GameManager.players:
+		if not player_ready.get(pd.player_id, false):
+			return false
+	return true
 
-	# Tick the per-player ready-up debounce timers
-	if ready_debounce_1 > 0.0:
-		ready_debounce_1 = maxf(0.0, ready_debounce_1 - delta)
-	if ready_debounce_2 > 0.0:
-		ready_debounce_2 = maxf(0.0, ready_debounce_2 - delta)
+func _process(delta: float) -> void:
+	# Tick per-player ready-up debounce timers
+	for pid in ready_debounce:
+		if ready_debounce[pid] > 0.0:
+			ready_debounce[pid] = maxf(0.0, ready_debounce[pid] - delta)
 
 	# === STATE 0: INTRODUCTION ===
 	if intro_state == 0:
-		# Show introduction screen with title, objectives, controls
-		_update_intro_ui()
+		var changed: bool = false
+		for pd in GameManager.players:
+			if pd.is_bot:
+				continue
+			var pid: int = pd.player_id
+			var action_name: String = "p%d_action" % (pid + 1)
+			if InputMap.has_action(action_name) and Input.is_action_just_pressed(action_name) and ready_debounce.get(pid, 0.0) <= 0.0:
+				player_ready[pid] = true
+				ready_debounce[pid] = READY_DEBOUNCE_TIME
+				changed = true
 
-		# Each player registers readiness independently, with an independent
-		# debounce so P1's press can never swallow P2's press.
-		# Readiness PERSISTS between frames - it is only cleared when the
-		# minigame loads (_reset_ready_flags), never inside _update_intro_ui.
-		if Input.is_action_just_pressed("p1_action") and ready_debounce_1 <= 0.0:
-			player_ready_1 = true
-			ready_debounce_1 = READY_DEBOUNCE_TIME
-			_update_intro_ui()
-		if Input.is_action_just_pressed("p2_action") and ready_debounce_2 <= 0.0:
-			player_ready_2 = true
-			ready_debounce_2 = READY_DEBOUNCE_TIME
-			_update_intro_ui()
-
-		# Transition to READY state when BOTH players are ready
-		# (They don't need to press simultaneously - each at their own pace)
-		if player_ready_1 and player_ready_2:
+		if _all_players_ready():
 			intro_state = 1
 			ready_confirm_timer = READY_CONFIRM_TIME
+			changed = true
+
+		if changed:
 			_update_intro_ui()
 
 	# === STATE 1: READY ===
 	elif intro_state == 1:
-		# Show readiness status - both players must confirm
-		_update_intro_ui()
-
-		# Brief confirmation window: a player may still cancel here.
-		# Any toggle restarts the window so nobody is rushed.
 		ready_confirm_timer -= delta
+		var changed: bool = false
 
-		# Allow either player to cancel (toggle off) or re-confirm readiness,
-		# each with their own debounce.
-		if Input.is_action_just_pressed("p1_action") and ready_debounce_1 <= 0.0:
-			player_ready_1 = not player_ready_1
-			player_cancelled_1 = not player_ready_1
-			ready_debounce_1 = READY_DEBOUNCE_TIME
-			ready_confirm_timer = READY_CONFIRM_TIME
-			_update_intro_ui()
-		if Input.is_action_just_pressed("p2_action") and ready_debounce_2 <= 0.0:
-			player_ready_2 = not player_ready_2
-			player_cancelled_2 = not player_ready_2
-			ready_debounce_2 = READY_DEBOUNCE_TIME
-			ready_confirm_timer = READY_CONFIRM_TIME
-			_update_intro_ui()
+		for pd in GameManager.players:
+			if pd.is_bot:
+				continue
+			var pid: int = pd.player_id
+			var action_name: String = "p%d_action" % (pid + 1)
+			if InputMap.has_action(action_name) and Input.is_action_just_pressed(action_name) and ready_debounce.get(pid, 0.0) <= 0.0:
+				player_ready[pid] = not player_ready.get(pid, false)
+				ready_debounce[pid] = READY_DEBOUNCE_TIME
+				ready_confirm_timer = READY_CONFIRM_TIME
+				changed = true
 
-		# Transition to COUNTDOWN only when:
-		# - Both players are ready
-		# - The confirmation window has elapsed (time to back out)
-		# - Neither has cancelled their readiness
-		if player_ready_1 and player_ready_2 and not player_cancelled_1 and not player_cancelled_2 \
-				and ready_confirm_timer <= 0.0:
+		if not _all_players_ready():
+			# Someone cancelled; return to INTRO state waiting for all players
+			intro_state = 0
+			changed = true
+		elif ready_confirm_timer <= 0.0:
 			intro_state = 2
 			countdown_timer = 3.0
+			changed = true
+
+		if changed:
 			_update_intro_ui()
 
 	# === STATE 2: COUNTDOWN ===
@@ -275,6 +224,7 @@ func _process(delta: float) -> void:
 			# Enable fish physics and activate gameplay
 			_set_all_fish_physics(true)
 			is_active = true
+			_on_gameplay_started()
 
 	# === STATE 3: PLAYING ===
 	elif intro_state == 3:
@@ -289,6 +239,10 @@ func _process(delta: float) -> void:
 
 			if time_remaining <= 0.0:
 				finish_minigame()
+
+func _on_gameplay_started() -> void:
+	# Hook for subclasses to reveal gameplay-only HUD once intro & countdown end
+	pass
 
 func _on_player_died(player_id: int) -> void:
 	if player_id in surviving_player_ids:
@@ -350,6 +304,11 @@ func _build_intro_overlay() -> void:
 	vbox.add_theme_constant_override("separation", 14)
 	card.add_child(vbox)
 
+	var shown_round: int = maxi(1, GameManager.current_round)
+	var total_rounds: int = GameManager.effective_rounds if GameManager.effective_rounds > 0 else GameManager.max_rounds
+	var kicker: Label = UIHelpers.make_sub_label("ADOPTION GRAND PRIX  •  ROUND %d OF %d  •  TOP FISH GETS ADOPTED!" % [shown_round, total_rounds], 18, UIHelpers.P1_COLOR)
+	vbox.add_child(kicker)
+
 	var title: Label = UIHelpers.make_title_label(minigame_title, 52)
 	vbox.add_child(title)
 
@@ -358,48 +317,66 @@ func _build_intro_overlay() -> void:
 	objective.custom_minimum_size = Vector2(880, 0)
 	vbox.add_child(objective)
 
-	# Two symmetric player sections with keycaps
-	var players_row: HBoxContainer = HBoxContainer.new()
-	players_row.add_theme_constant_override("separation", 40)
-	players_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_child(players_row)
+	# Player sections (2 columns when 3-4 players, 1 row when 2 players)
+	var players_container: GridContainer = GridContainer.new()
+	players_container.columns = 2
+	players_container.add_theme_constant_override("h_separation", 32)
+	players_container.add_theme_constant_override("v_separation", 14)
+	players_container.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(players_container)
 
-	players_row.add_child(_build_player_intro_section(0))
-	players_row.add_child(_build_player_intro_section(1))
+	for pd in GameManager.players:
+		players_container.add_child(_build_player_intro_section(pd.player_id))
 
 	# Ready chips + status line
 	var chips: HBoxContainer = HBoxContainer.new()
-	chips.add_theme_constant_override("separation", 24)
+	chips.add_theme_constant_override("separation", 18)
 	chips.alignment = BoxContainer.ALIGNMENT_CENTER
 	vbox.add_child(chips)
-	intro_ready_chip_1 = _make_ready_chip(0)
-	chips.add_child(intro_ready_chip_1)
-	intro_ready_chip_2 = _make_ready_chip(1)
-	chips.add_child(intro_ready_chip_2)
+	intro_ready_chips.clear()
+	for pd in GameManager.players:
+		var chip: PanelContainer = _make_ready_chip(pd.player_id)
+		chips.add_child(chip)
+		intro_ready_chips[pd.player_id] = chip
 
 	intro_status_label = UIHelpers.make_sub_label("", 24, UIHelpers.CYAN)
 	vbox.add_child(intro_status_label)
 
 func _build_player_intro_section(player_id: int) -> PlayerPanel:
-	var pd: PlayerData = GameManager.players[player_id] if player_id < GameManager.players.size() else null
-	var player_color: Color = UIHelpers.P1_COLOR if player_id == 0 else UIHelpers.P2_COLOR
-	var panel: PlayerPanel = PlayerPanel.new("PLAYER %d - %s" % [player_id + 1, pd.player_name if pd else "Fish"], player_color)
+	var pd: PlayerData = GameManager.get_player_data(player_id)
+	var player_color: Color = pd.get_color() if pd else (UIHelpers.P1_COLOR if player_id == 0 else UIHelpers.P2_COLOR)
+	var p_label: String = "PLAYER %d - %s" % [player_id + 1, pd.player_name if pd else "Fish"]
+	if pd and pd.is_bot:
+		p_label = "BOT - %s" % pd.player_name
+	var panel: PlayerPanel = PlayerPanel.new(p_label, player_color)
 
-	var control_text: String = minigame_controls_p1 if player_id == 0 else minigame_controls_p2
-	var legends: Array = parse_key_legends(control_text)
+	var legends: Array = _legends_for_player(player_id)
 	if legends.is_empty():
 		legends = ["?"]
-	panel.content.add_child(UIHelpers.make_keycap_row(legends, 52))
+	panel.content.add_child(UIHelpers.make_keycap_row(legends, 46))
 
-	var ready_hint: Label = UIHelpers.make_sub_label(
-		"Ready: %s" % get_key_label("p1_action" if player_id == 0 else "p2_action"),
-		20, player_color)
+	var ready_text: String = "BOT AUTO-READY" if (pd and pd.is_bot) else (
+		"Ready: %s" % ("Gamepad B" if InputManager.is_using_gamepad(player_id) else get_key_label("p%d_action" % (player_id + 1)))
+	)
+	var ready_hint: Label = UIHelpers.make_sub_label(ready_text, 20, player_color)
 	panel.content.add_child(ready_hint)
 	return panel
 
+func _legends_for_player(player_id: int) -> Array:
+	if player_id == 0:
+		return parse_key_legends(minigame_controls_p1)
+	if player_id == 1:
+		return parse_key_legends(minigame_controls_p2)
+	if player_id == 2 and minigame_controls_p3 != "":
+		return parse_key_legends(minigame_controls_p3)
+	if player_id == 3 and minigame_controls_p4 != "":
+		return parse_key_legends(minigame_controls_p4)
+	var dir_map: Dictionary = InputManager.get_direction_legends(player_id)
+	return [dir_map.get("Up", "?"), dir_map.get("Left", "?"), dir_map.get("Down", "?"), dir_map.get("Right", "?")]
+
 func _make_ready_chip(player_id: int) -> PanelContainer:
 	var chip: PanelContainer = PanelContainer.new()
-	chip.custom_minimum_size = Vector2(230, 54)
+	chip.custom_minimum_size = Vector2(200, 52)
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.set_corner_radius_all(12)
 	sb.bg_color = UIHelpers.NAVY_DEEP
@@ -411,7 +388,7 @@ func _make_ready_chip(player_id: int) -> PanelContainer:
 	chip.add_theme_stylebox_override("panel", sb)
 	var l: Label = Label.new()
 	l.text = "P%d NOT READY" % (player_id + 1)
-	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_font_size_override("font_size", 20)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	chip.add_child(l)
 	chip.set_meta("player_id", player_id)
@@ -421,7 +398,8 @@ func _make_ready_chip(player_id: int) -> PanelContainer:
 func _update_ready_chip(chip: PanelContainer, is_ready: bool) -> void:
 	var l: Label = chip.get_meta("label")
 	var pid: int = chip.get_meta("player_id")
-	var player_color: Color = UIHelpers.P1_COLOR if pid == 0 else UIHelpers.P2_COLOR
+	var pd: PlayerData = GameManager.get_player_data(pid)
+	var player_color: Color = pd.get_color() if pd else UIHelpers.P1_COLOR
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.set_corner_radius_all(12)
 	sb.bg_color = UIHelpers.GREEN.darkened(0.25) if is_ready else UIHelpers.NAVY_DEEP
@@ -431,30 +409,30 @@ func _update_ready_chip(chip: PanelContainer, is_ready: bool) -> void:
 	sb.border_width_bottom = 2
 	sb.border_color = player_color if is_ready else UIHelpers.TEAL.darkened(0.3)
 	chip.add_theme_stylebox_override("panel", sb)
-	l.text = "P%d READY!" % (pid + 1) if is_ready else "P%d NOT READY" % (pid + 1)
+	if pd and pd.is_bot:
+		l.text = "P%d BOT READY" % (pid + 1)
+	else:
+		l.text = "P%d READY!" % (pid + 1) if is_ready else "P%d NOT READY" % (pid + 1)
 	l.add_theme_color_override("font_color", UIHelpers.CREAM)
 
 func _update_intro_ui() -> void:
-	# Update UI based on current intro state.
-	# The styled overlay handles INTRO/READY; the plain instructions label
-	# is kept for the big countdown number (state machine logic unchanged).
-
 	if intro_state == 0 or intro_state == 1:
 		if intro_overlay:
 			intro_overlay.visible = true
-		if intro_ready_chip_1:
-			_update_ready_chip(intro_ready_chip_1, player_ready_1)
-		if intro_ready_chip_2:
-			_update_ready_chip(intro_ready_chip_2, player_ready_2)
+		var waiting_for: Array[String] = []
+		for pd in GameManager.players:
+			var pid: int = pd.player_id
+			var ready: bool = player_ready.get(pid, false)
+			if intro_ready_chips.has(pid):
+				_update_ready_chip(intro_ready_chips[pid], ready)
+			if not ready:
+				waiting_for.append("P%d" % (pid + 1))
+
 		if intro_status_label:
-			if player_ready_1 and player_ready_2:
-				intro_status_label.text = "BOTH READY - STARTING COUNTDOWN!"
-			elif player_ready_1:
-				intro_status_label.text = "P1 is ready - waiting for P2..."
-			elif player_ready_2:
-				intro_status_label.text = "P2 is ready - waiting for P1..."
+			if waiting_for.is_empty():
+				intro_status_label.text = "ALL READY - STARTING COUNTDOWN!"
 			else:
-				intro_status_label.text = "Press your READY key to join the round!"
+				intro_status_label.text = "Waiting for: %s (press READY key)" % ", ".join(waiting_for)
 		if instructions_label:
 			instructions_label.visible = false
 

@@ -11,7 +11,14 @@ var match_config: MatchConfig = MatchConfig.new()
 
 # Array of PlayerData
 var players: Array[PlayerData] = []
+var human_player_count: int = 2
 var current_round: int = 0
+var coop_highest_unlocked_level: int = 1
+
+# Last completed round summary (read by RoundResults)
+var last_round_ranks: Array = []
+var last_round_points: Dictionary = {}   # player_id -> points earned this round
+var last_round_tie: bool = false
 
 # --- SESSION CONFIGURATION ---
 # Editor-configurable default number of minigames per VS session
@@ -32,7 +39,8 @@ var all_vs_minigames: Array[String] = [
 	"res://scenes/minigames/mg_flappy_fish/FlappyFish.tscn",
 	"res://scenes/minigames/mg_debris_dash/DebrisDash.tscn",
 	"res://scenes/minigames/mg_pellet_catch/PelletCatch.tscn",
-	"res://scenes/minigames/mg_puffer_panic/PufferPanic.tscn"
+	"res://scenes/minigames/mg_puffer_panic/PufferPanic.tscn",
+	"res://scenes/minigames/mg_pellet_launch/PelletLaunch.tscn"
 ]
 
 # Co-op Minigame catalog
@@ -46,12 +54,15 @@ var _shuffled_queue: Array[String] = []
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
-func setup_local_players(human_count: int = 2) -> void:
+func setup_local_players(human_count: int = -1) -> void:
+	if human_count >= 1:
+		human_player_count = clampi(human_count, 1, 4)
 	players.clear()
 	var names = ["Bubbles", "Finley", "Nemo", "Grim"]
 
-	# Human players
-	for i in range(human_count):
+	# Human players (ensure at least 2 total players when combined with bots)
+	var actual_humans: int = clampi(human_player_count, 1, 4)
+	for i in range(actual_humans):
 		var p = PlayerData.new()
 		p.player_id = i
 		p.peer_id = 1
@@ -61,9 +72,10 @@ func setup_local_players(human_count: int = 2) -> void:
 		p.is_bot = false
 		players.append(p)
 
-	# Populate Bots according to match configuration
-	var total_slots = 4
-	var bots_to_add = min(match_config.bot_count, total_slots - players.size())
+	# Populate Bots according to match configuration (cap total at 4, min 2)
+	var total_slots: int = 4
+	var min_bots_needed: int = maxi(0, 2 - players.size())
+	var bots_to_add: int = clampi(match_config.bot_count, min_bots_needed, total_slots - players.size())
 	for b in range(bots_to_add):
 		var bot_id = players.size()
 		var bot = PlayerData.new()
@@ -195,14 +207,16 @@ func complete_minigame(ranked_player_ids: Array, tie: bool = false) -> void:
 		return
 
 	current_state = GameState.ROUND_RESULTS
+	last_round_ranks = ranked_player_ids.duplicate()
+	last_round_points.clear()
+	last_round_tie = tie
 
-	if tie and ranked_player_ids.size() == 2:
-		var pd1: PlayerData = get_player_data(ranked_player_ids[0])
-		var pd2: PlayerData = get_player_data(ranked_player_ids[1])
-		if pd1:
-			pd1.total_score += 2
-		if pd2:
-			pd2.total_score += 2
+	if tie and ranked_player_ids.size() >= 2:
+		for pid in ranked_player_ids:
+			var pd: PlayerData = get_player_data(pid)
+			if pd:
+				pd.total_score += 2
+				last_round_points[pid] = 2
 	else:
 		var points = [3, 2, 1, 0]
 		for i in range(ranked_player_ids.size()):
@@ -211,6 +225,7 @@ func complete_minigame(ranked_player_ids: Array, tie: bool = false) -> void:
 			if pd:
 				var pts: int = points[min(i, points.size() - 1)]
 				pd.total_score += pts
+				last_round_points[pid] = pts
 
 	get_tree().change_scene_to_file("res://scenes/ui/RoundResults.tscn")
 

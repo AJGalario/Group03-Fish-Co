@@ -21,7 +21,7 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.65)
 
 [node name="Panel" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(850, 700)
+custom_minimum_size = Vector2(850, 780)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -29,9 +29,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -425.0
-offset_top = -350.0
+offset_top = -390.0
 offset_right = 425.0
-offset_bottom = 350.0
+offset_bottom = 390.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -127,7 +127,7 @@ theme_override_constants/separation = 10
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 button_pressed = true
-text = "Typing Reef Race"
+text = "Directional Combo Duel"
 
 [node name="CheckFlappy" type="CheckBox" parent="Panel/Margin/VBox/MinigameBox"]
 layout_mode = 2
@@ -145,7 +145,19 @@ text = "Debris Dash"
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 button_pressed = true
-text = "Pellet Frenzy (osu!catch + Slap)"
+text = "Fish Feed Frenzy (Pellet Catch)"
+
+[node name="CheckPuffer" type="CheckBox" parent="Panel/Margin/VBox/MinigameBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+button_pressed = true
+text = "Puffer Panic"
+
+[node name="CheckPelletLaunch" type="CheckBox" parent="Panel/Margin/VBox/MinigameBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+button_pressed = true
+text = "Pellet Leap Frenzy"
 
 [node name="HSeparator3" type="HSeparator" parent="Panel/Margin/VBox"]
 layout_mode = 2
