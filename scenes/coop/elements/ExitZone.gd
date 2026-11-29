@@ -18,7 +18,7 @@ func _ready() -> void:
 	monitorable = false
 
 	if required_players <= 0:
-		required_players = maxi(1, GameManager.players.size())
+		required_players = maxi(2, GameManager.players.size())
 
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)

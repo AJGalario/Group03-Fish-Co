@@ -31,6 +31,7 @@ func _ready() -> void:
 	_spawn_coop_players()
 
 	if exit_zone:
+		exit_zone.required_players = maxi(2, GameManager.players.size())
 		exit_zone.all_escaped.connect(_on_level_cleared)
 
 ## Remove any LobbyFish or old lobby UI nodes that may have leaked into this scene.
@@ -87,6 +88,9 @@ func _setup_hud() -> void:
 	coop_hud.levels_requested.connect(_on_exit_pressed)
 
 func _spawn_coop_players() -> void:
+	if GameManager.players.is_empty():
+		GameManager.setup_local_players(2)
+
 	var spawn_parent = get_node_or_null("SpawnPoints")
 	var spawns: Array[Vector2] = []
 

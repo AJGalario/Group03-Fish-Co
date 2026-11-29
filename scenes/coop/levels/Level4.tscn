@@ -22,8 +22,14 @@ size = Vector2(40, 1000)
 [sub_resource type="RectangleShape2D" id="wall_right"]
 size = Vector2(40, 1000)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2uwp2"]
+size = Vector2(40, 196.5)
+
 [sub_resource type="RectangleShape2D" id="mid_upper_shape"]
-size = Vector2(40, 310)
+size = Vector2(40, 158)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3ymea"]
+size = Vector2(40, 608.99994)
 
 [sub_resource type="RectangleShape2D" id="mid_lower_shape"]
 size = Vector2(40, 290)
@@ -106,25 +112,51 @@ offset_bottom = 1060.0
 color = Color(0.06, 0.22, 0.3, 0.9)
 
 [node name="MidDividerUpper" type="CollisionShape2D" parent="Walls" unique_id=1847308305]
-position = Vector2(740, 265)
+position = Vector2(567, 281.75)
+shape = SubResource("RectangleShape2D_2uwp2")
+
+[node name="PathMid" type="CollisionShape2D" parent="Walls" unique_id=1962163111]
+position = Vector2(625, 406)
+rotation = 1.5707964
 shape = SubResource("mid_upper_shape")
 
+[node name="PathMid2" type="CollisionShape2D" parent="Walls" unique_id=1390818110]
+position = Vector2(852.5, 740)
+rotation = 1.5707964
+shape = SubResource("RectangleShape2D_3ymea")
+
 [node name="MidDividerUpperVis" type="ColorRect" parent="Walls" unique_id=1924957810]
-offset_left = 720.0
-offset_top = 110.0
-offset_right = 760.0
-offset_bottom = 420.0
+offset_left = 547.0
+offset_top = 113.0
+offset_right = 587.0
+offset_bottom = 423.0
+color = Color(0.08, 0.28, 0.36, 0.95)
+
+[node name="PathToMid" type="ColorRect" parent="Walls" unique_id=1804646655]
+offset_left = 703.273
+offset_top = 383.0
+offset_right = 743.273
+offset_bottom = 537.273
+rotation = 1.5707964
+color = Color(0.08, 0.28, 0.36, 0.95)
+
+[node name="PathToMid2" type="ColorRect" parent="Walls" unique_id=1852148866]
+offset_left = 1154.3525
+offset_top = 721.0
+offset_right = 1194.3525
+offset_bottom = 1328.6255
+rotation = 1.5707964
 color = Color(0.08, 0.28, 0.36, 0.95)
 
 [node name="MidDividerLower" type="CollisionShape2D" parent="Walls" unique_id=1499564643]
-position = Vector2(740, 865)
+position = Vector2(568, 867)
 shape = SubResource("mid_lower_shape")
 
 [node name="MidDividerLowerVis" type="ColorRect" parent="Walls" unique_id=753327229]
-offset_left = 720.0
-offset_top = 720.0
-offset_right = 760.0
-offset_bottom = 1010.0
+offset_left = 548.0
+offset_top = 723.0
+offset_right = 588.0
+offset_bottom = 1013.0
 color = Color(0.08, 0.28, 0.36, 0.95)
 
 [node name="FinalDividerUpper" type="CollisionShape2D" parent="Walls" unique_id=980399143]
@@ -158,28 +190,52 @@ plate_color = Color(0.3, 0.95, 0.8, 1)
 position = Vector2(480, 995)
 plate_color = Color(0.3, 0.95, 0.8, 1)
 
+[node name="SyncPlate3" parent="." instance=ExtResource("2_plate")]
+position = Vector2(360, 125)
+rotation = 3.1415927
+plate_color = Color(0.3, 0.95, 0.8, 1)
+
+[node name="SyncPlate4" parent="." instance=ExtResource("2_plate")]
+position = Vector2(260, 995)
+plate_color = Color(0.3, 0.95, 0.8, 1)
+
 [node name="MidGate" parent="." unique_id=817437725 instance=ExtResource("3_gate")]
-position = Vector2(740, 570)
+position = Vector2(569, 566)
 open_offset = Vector2(0, -220)
 gate_size = Vector2(38, 300)
 
 [node name="PushPearl" parent="." unique_id=1177058229 instance=ExtResource("4_pearl")]
-position = Vector2(980, 560)
+position = Vector2(670, 313)
+pearl_radius = 42.0
+
+[node name="PushPearl2" parent="." instance=ExtResource("4_pearl")]
+position = Vector2(850, 313)
 pearl_radius = 42.0
 
 [node name="ClamSocket" parent="." unique_id=1661679322 instance=ExtResource("5_socket")]
-position = Vector2(1200, 960)
+position = Vector2(676, 909)
+
+[node name="ClamSocket2" parent="." instance=ExtResource("5_socket")]
+position = Vector2(850, 909)
+socket_id = "socket_2"
+socket_color = Color(0.95, 0.5, 0.2, 1)
 
 [node name="FinalGate" parent="." unique_id=489153396 instance=ExtResource("3_gate")]
 position = Vector2(1400, 590)
 open_offset = Vector2(0, -240)
 gate_size = Vector2(38, 300)
 
-[node name="SquidEnemy" parent="." instance=ExtResource("8_squid")]
-position = Vector2(460, 520)
+[node name="SquidEnemy" parent="." unique_id=1505754114 instance=ExtResource("8_squid")]
+position = Vector2(1228, 881)
 
-[node name="OctopusEnemy" parent="." instance=ExtResource("9_octo")]
-position = Vector2(1080, 720)
+[node name="SquidEnemy2" parent="." unique_id=1664332776 instance=ExtResource("8_squid")]
+position = Vector2(864, 884)
+
+[node name="OctopusEnemy" parent="." unique_id=1600926048 instance=ExtResource("9_octo")]
+position = Vector2(886, 296)
+
+[node name="OctopusEnemy2" parent="." unique_id=626679578 instance=ExtResource("9_octo")]
+position = Vector2(1248, 390)
 
 [node name="ExitZone" parent="." unique_id=377109352 instance=ExtResource("6_exit")]
 position = Vector2(1620, 590)

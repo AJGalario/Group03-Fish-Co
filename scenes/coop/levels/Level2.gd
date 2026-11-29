@@ -39,10 +39,7 @@ func _ready() -> void:
 
 	# Plate opens Ramp Gate and latches open once activated
 	if plate_ramp and gate_ramp:
-		if p_count >= 4:
-			plate_ramp.required_count = 2
-		else:
-			plate_ramp.required_count = 1
+		plate_ramp.required_count = 2 if p_count >= 3 else 1
 		plate_ramp.activated.connect(func(): gate_ramp.open_gate())
 
 	# Socket activations
@@ -54,6 +51,8 @@ func _ready() -> void:
 	# Update level instructions
 	if p_count >= 4:
 		level_instruction = "4 PLAYERS: Push TWO heavy pearls (2 fish per pearl) into BOTH clam basins!"
+	elif p_count == 3:
+		level_instruction = "3 PLAYERS: 2 fish hold the ramp plate, then push the heavy pearl into the clam basin!"
 	else:
 		level_instruction = "2 PLAYERS: Both fish must push the heavy glowing pearl together into the clam basin!"
 
