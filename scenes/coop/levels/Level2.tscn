@@ -1,12 +1,12 @@
-[gd_scene load_steps=10 format=3 uid="uid://cheavypearl02"]
+[gd_scene format=3 uid="uid://cheavypearl02"]
 
-[ext_resource type="Script" path="res://scenes/coop/levels/Level2.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b73qpqshg1fro" path="res://scenes/coop/levels/Level2.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/coop/elements/PressurePlate.tscn" id="2_plate"]
 [ext_resource type="PackedScene" path="res://scenes/coop/elements/CoralGate.tscn" id="3_gate"]
 [ext_resource type="PackedScene" path="res://scenes/coop/elements/PushPearl.tscn" id="4_pearl"]
 [ext_resource type="PackedScene" path="res://scenes/coop/elements/ClamSocket.tscn" id="5_socket"]
 [ext_resource type="PackedScene" path="res://scenes/coop/elements/ExitZone.tscn" id="6_exit"]
-[ext_resource type="PackedScene" path="res://scenes/coop/CoopHUD.tscn" id="7_hud"]
+[ext_resource type="PackedScene" uid="uid://coophud001" path="res://scenes/coop/CoopHUD.tscn" id="7_hud"]
 
 [sub_resource type="RectangleShape2D" id="wall_top"]
 size = Vector2(1800, 50)
@@ -23,145 +23,184 @@ size = Vector2(40, 1000)
 [sub_resource type="RectangleShape2D" id="ledge_shape"]
 size = Vector2(700, 40)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7cw7t"]
+size = Vector2(451, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_scyox"]
+size = Vector2(203.5, 43)
+
 [sub_resource type="RectangleShape2D" id="divider_upper"]
 size = Vector2(40, 370)
 
 [sub_resource type="RectangleShape2D" id="divider_lower"]
 size = Vector2(40, 210)
 
-[node name="Level2" type="Node2D"]
+[node name="Level2" type="Node2D" unique_id=358623110]
 script = ExtResource("1_script")
 level_number = 2
 level_title = "The Heavy Pearl"
 level_instruction = "Team up to push the massive glowing pearl into the clam basin!"
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1820405662]
 layer = 50
 
-[node name="CoopHUD" parent="HUD" instance=ExtResource("7_hud")]
+[node name="CoopHUD" parent="HUD" unique_id=1229952784 instance=ExtResource("7_hud")]
+offset_left = 36.0
+offset_top = 16.0
+offset_right = -36.0
+offset_bottom = 76.0
 
-[node name="SpawnPoints" type="Node2D" parent="."]
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=1702810615]
 
-[node name="Spawn1" type="Marker2D" parent="SpawnPoints"]
+[node name="Spawn1" type="Marker2D" parent="SpawnPoints" unique_id=1971478079]
 position = Vector2(200, 780)
 
-[node name="Spawn2" type="Marker2D" parent="SpawnPoints"]
+[node name="Spawn2" type="Marker2D" parent="SpawnPoints" unique_id=1578623084]
 position = Vector2(300, 780)
 
-[node name="Spawn3" type="Marker2D" parent="SpawnPoints"]
+[node name="Spawn3" type="Marker2D" parent="SpawnPoints" unique_id=1167247929]
 position = Vector2(200, 880)
 
-[node name="Spawn4" type="Marker2D" parent="SpawnPoints"]
+[node name="Spawn4" type="Marker2D" parent="SpawnPoints" unique_id=314686716]
 position = Vector2(300, 880)
 
-[node name="Walls" type="StaticBody2D" parent="."]
+[node name="Walls" type="StaticBody2D" parent="." unique_id=806846404]
 
-[node name="TopWall" type="CollisionShape2D" parent="Walls"]
+[node name="TopWall" type="CollisionShape2D" parent="Walls" unique_id=1442750557]
 position = Vector2(960, 85)
 shape = SubResource("wall_top")
 
-[node name="TopWallVis" type="ColorRect" parent="Walls"]
+[node name="TopWallVis" type="ColorRect" parent="Walls" unique_id=395193616]
 offset_left = 60.0
 offset_top = 60.0
 offset_right = 1860.0
 offset_bottom = 110.0
-color = Color(0.06, 0.22, 0.3, 0.9)
+color = Color(0.05882353, 0.21960784, 0.3019608, 0.9019608)
 
-[node name="BottomWall" type="CollisionShape2D" parent="Walls"]
+[node name="BottomWall" type="CollisionShape2D" parent="Walls" unique_id=1967127151]
 position = Vector2(960, 1035)
 shape = SubResource("wall_bottom")
 
-[node name="BottomWallVis" type="ColorRect" parent="Walls"]
+[node name="BottomWallVis" type="ColorRect" parent="Walls" unique_id=1035496749]
 offset_left = 60.0
 offset_top = 1010.0
 offset_right = 1860.0
 offset_bottom = 1060.0
 color = Color(0.65, 0.55, 0.35, 1)
 
-[node name="LeftWall" type="CollisionShape2D" parent="Walls"]
+[node name="LeftWall" type="CollisionShape2D" parent="Walls" unique_id=300870865]
 position = Vector2(80, 560)
 shape = SubResource("wall_left")
 
-[node name="LeftWallVis" type="ColorRect" parent="Walls"]
+[node name="LeftWallVis" type="ColorRect" parent="Walls" unique_id=693993933]
 offset_left = 60.0
 offset_top = 60.0
 offset_right = 100.0
 offset_bottom = 1060.0
 color = Color(0.06, 0.22, 0.3, 0.9)
 
-[node name="RightWall" type="CollisionShape2D" parent="Walls"]
+[node name="RightWall" type="CollisionShape2D" parent="Walls" unique_id=459944536]
 position = Vector2(1840, 560)
 shape = SubResource("wall_right")
 
-[node name="RightWallVis" type="ColorRect" parent="Walls"]
+[node name="RightWallVis" type="ColorRect" parent="Walls" unique_id=1290374733]
 offset_left = 1820.0
 offset_top = 60.0
 offset_right = 1860.0
 offset_bottom = 1060.0
 color = Color(0.06, 0.22, 0.3, 0.9)
 
-[node name="CenterLedge" type="CollisionShape2D" parent="Walls"]
+[node name="CenterLedge" type="CollisionShape2D" parent="Walls" unique_id=1835806399]
 position = Vector2(850, 540)
 shape = SubResource("ledge_shape")
 
-[node name="CenterLedgeVis" type="ColorRect" parent="Walls"]
+[node name="CenterLedge2" type="CollisionShape2D" parent="Walls" unique_id=1056688008]
+position = Vector2(519, 331.5)
+rotation = -1.5707964
+shape = SubResource("RectangleShape2D_7cw7t")
+
+[node name="CenterLedge3" type="CollisionShape2D" parent="Walls" unique_id=1925639277]
+position = Vector2(1179.5, 213.25)
+rotation = -1.5707964
+shape = SubResource("RectangleShape2D_scyox")
+
+[node name="CenterLedgeVis" type="ColorRect" parent="Walls" unique_id=773046203]
 offset_left = 500.0
 offset_top = 520.0
 offset_right = 1200.0
 offset_bottom = 560.0
 color = Color(0.1, 0.3, 0.4, 0.95)
 
-[node name="ExitDividerUpper" type="CollisionShape2D" parent="Walls"]
+[node name="CenterLedgeVis2" type="ColorRect" parent="Walls" unique_id=798768477]
+offset_left = 500.0
+offset_top = 520.0
+offset_right = 914.68823
+offset_bottom = 560.0
+rotation = -1.5707964
+color = Color(0.1, 0.3, 0.4, 0.95)
+
+[node name="CenterLedgeVis3" type="ColorRect" parent="Walls" unique_id=655290950]
+offset_left = 1162.0
+offset_top = 316.5619
+offset_right = 1370.2501
+offset_bottom = 356.5619
+rotation = -1.5707964
+color = Color(0.1, 0.3, 0.4, 0.95)
+
+[node name="ExitDividerUpper" type="CollisionShape2D" parent="Walls" unique_id=1443372578]
 position = Vector2(1470, 295)
 shape = SubResource("divider_upper")
 
-[node name="ExitDividerUpperVis" type="ColorRect" parent="Walls"]
+[node name="ExitDividerUpperVis" type="ColorRect" parent="Walls" unique_id=930818320]
 offset_left = 1450.0
 offset_top = 110.0
 offset_right = 1490.0
 offset_bottom = 480.0
 color = Color(0.08, 0.28, 0.36, 0.9)
 
-[node name="ExitDividerLower" type="CollisionShape2D" parent="Walls"]
+[node name="ExitDividerLower" type="CollisionShape2D" parent="Walls" unique_id=1068778772]
 position = Vector2(1470, 905)
 shape = SubResource("divider_lower")
 
-[node name="ExitDividerLowerVis" type="ColorRect" parent="Walls"]
+[node name="ExitDividerLowerVis" type="ColorRect" parent="Walls" unique_id=1465582833]
 offset_left = 1450.0
 offset_top = 800.0
 offset_right = 1490.0
 offset_bottom = 1010.0
 color = Color(0.08, 0.28, 0.36, 0.9)
 
-[node name="PlateRamp" parent="." instance=ExtResource("2_plate")]
+[node name="PlateRamp" parent="." unique_id=289319854 instance=ExtResource("2_plate")]
 position = Vector2(300, 995)
+collision_layer = 3
+collision_mask = 3
 plate_color = Color(0.3, 0.9, 0.7, 1)
 
-[node name="GateRamp" parent="." instance=ExtResource("3_gate")]
-position = Vector2(490, 390)
-open_offset = Vector2(0, -180)
+[node name="GateRamp" parent="." unique_id=1618246831 instance=ExtResource("3_gate")]
+position = Vector2(1183, 406)
 gate_size = Vector2(32, 260)
 
-[node name="PushPearl" parent="." instance=ExtResource("4_pearl")]
+[node name="PushPearl" parent="." unique_id=1068936058 instance=ExtResource("4_pearl")]
 position = Vector2(750, 460)
 pearl_radius = 42.0
 
-[node name="PushPearl2" parent="." instance=ExtResource("4_pearl")]
+[node name="PushPearl2" parent="." unique_id=1766571324 instance=ExtResource("4_pearl")]
 position = Vector2(920, 460)
 pearl_radius = 42.0
 
-[node name="ClamSocket" parent="." instance=ExtResource("5_socket")]
+[node name="ClamSocket" parent="." unique_id=1649082875 instance=ExtResource("5_socket")]
 position = Vector2(1150, 960)
 
-[node name="ClamSocket2" parent="." instance=ExtResource("5_socket")]
+[node name="ClamSocket2" parent="." unique_id=1356698822 instance=ExtResource("5_socket")]
 position = Vector2(1330, 960)
 socket_id = "socket_2"
 socket_color = Color(0.95, 0.5, 0.2, 1)
 
-[node name="GateExit" parent="." instance=ExtResource("3_gate")]
+[node name="GateExit" parent="." unique_id=456249952 instance=ExtResource("3_gate")]
 position = Vector2(1470, 640)
 open_offset = Vector2(0, -240)
 gate_size = Vector2(38, 320)
 
-[node name="ExitZone" parent="." instance=ExtResource("6_exit")]
+[node name="ExitZone" parent="." unique_id=1239917916 instance=ExtResource("6_exit")]
 position = Vector2(1660, 640)
+collision_layer = 3
+collision_mask = 3

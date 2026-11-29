@@ -2,7 +2,7 @@ extends CoopBase
 
 ## Level 2: The Heavy Pearl
 ## Dynamically scales challenge based on active player count:
-##   - 2 Players: 1 pearl to push with min_pushers = 2 -> 1 socket to activate GateExit
+##   - 2 Players: 1 pearl to push with min_pushers = 1 -> 1 socket to activate GateExit
 ##   - 3 Players: 1 pearl to push with min_pushers = 2
 ##   - 4 Players: 2 pearls to push (min_pushers = 2 each) -> 2 sockets to activate GateExit!
 
@@ -23,7 +23,7 @@ func _ready() -> void:
 
 	# Configure Pearl 1
 	if push_pearl:
-		push_pearl.min_pushers = 2
+		push_pearl.min_pushers = 1 if p_count <= 2 else 2
 
 	# Configure Pearl 2 & Socket 2
 	if push_pearl_2:
@@ -54,7 +54,7 @@ func _ready() -> void:
 	elif p_count == 3:
 		level_instruction = "3 PLAYERS: 2 fish hold the ramp plate, then push the heavy pearl into the clam basin!"
 	else:
-		level_instruction = "2 PLAYERS: Both fish must push the heavy glowing pearl together into the clam basin!"
+		level_instruction = "2 PLAYERS: Step on the switches and push the glowing pearl into the clam basin!"
 
 	var hud_ref = get_node_or_null("HUD/CoopHUD") as CoopHUD
 	if hud_ref:

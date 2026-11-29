@@ -3,7 +3,7 @@ extends CoopBase
 ## Level 4: Synchronized Swarm
 ## Dynamically scales challenge based on active player count:
 ##   - 2 Players: 2 Sync Plates (1 ceiling, 1 floor) open MidGate.
-##                1 Pearl (2 pushers) -> 1 Socket unlocks BOTH doors!
+##                1 Pearl (1 pusher) -> 1 Socket unlocks BOTH doors!
 ##   - 3 Players: 3 Sync Plates (2 ceiling, 1 floor) open MidGate.
 ##                1 Pearl (3 pushers) -> 1 Socket unlocks BOTH doors!
 ##   - 4 Players: 4 Sync Plates (2 ceiling, 2 floor) synchronized simultaneously to open MidGate!
@@ -62,10 +62,12 @@ func _ready() -> void:
 	var need_second_pearl := (p_count >= 4)
 
 	if push_pearl:
-		if p_count == 3:
+		if p_count >= 4:
+			push_pearl.min_pushers = 2
+		elif p_count == 3:
 			push_pearl.min_pushers = 3
 		else:
-			push_pearl.min_pushers = 2
+			push_pearl.min_pushers = 1
 
 	if push_pearl_2:
 		push_pearl_2.min_pushers = 2
