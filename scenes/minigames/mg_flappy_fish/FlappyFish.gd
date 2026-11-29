@@ -17,22 +17,24 @@ const MIN_INTERVAL: float = 1.2
 var pillar_timer: float = 0.0
 
 # --- LANES ---
-var player1_lane_x: float = 960.0
-var player2_lane_x: float = 960.0
+# Shared side-scrolling course: all 2-4 fish swim at staggered X offsets on the
+# left and dodge the same synchronized coral pillars.
+const START_X: float = 280.0
+const LANE_SPACING_X: float = 80.0
 
 # --- ELIMINATION / SCORING STATE ---
 var player_eliminated: Dictionary = {}
 var player_distance: Dictionary = {}
 
-@onready var p1_pillars: Node2D = $PillarContainer
-@onready var p2_pillars: Node2D = $Player2PillarContainer
+@onready var pillars_container: Node2D = $PillarContainer
 
 func _ready() -> void:
 	minigame_title = "Flappy Fish"
-	minigame_instructions = "P1: JUMP KEY FLAPS UP - AVOID THE CORAL! LAST FISH SWIMMING WINS!"
+	minigame_instructions = "FLAP TO AVOID THE CORAL! LAST FISH SWIMMING WINS!"
 	minigame_controls_p1 = "W to flap"
 	minigame_controls_p2 = "Up Arrow to flap"
 	round_time = 40.0
+	end_round_on_last_survivor = false
 	super._ready()
 
 	for pd in GameManager.players:
@@ -42,18 +44,18 @@ func _ready() -> void:
 
 func setup_players() -> void:
 	super.setup_players()
-	var idx = 0
+	var idx: int = 0
 	for child in get_children():
 		if child is FishPlayer:
 			child.base_speed = 0.0
 			child.can_air_jump = true
-			# Calibrated gravity & impulse: responsive flapping with smooth terminal velocity
-			child.custom_gravity = 650.0
-			child.max_fall_speed = 420.0
-			child.jump_impulse = -380.0
+			child.jump_impulse = -450.0
 			child.velocity = Vector2.ZERO
-			# Stagger each player's starting column slightly so fish never overlap
-			child.global_position = Vector2(250.0 + idx * 55.0, 540.0)
+			child.global_position = Vector2(START_X + idx * LANE_SPACING_X, 540.0)
+			# Sprite sheet faces left natively; face right into the scrolling course
+			var visuals: Node2D = child.get_node_or_null("Visuals")
+			if visuals:
+				visuals.scale.x = -child.body_scale
 			idx += 1
 
 func _process(delta: float) -> void:
@@ -61,18 +63,18 @@ func _process(delta: float) -> void:
 	if not is_active:
 		return
 
-	# --- PROGRESSIVE DIFFICULTY (shared by both lanes for fairness) ---
+	# --- PROGRESSIVE DIFFICULTY ---
 	var progress: float = clampf((round_time - time_remaining) / round_time, 0.0, 1.0)
 	var current_speed: float = BASE_SPEED + (MAX_SPEED - BASE_SPEED) * progress
 	var current_gap: float = BASE_GAP - (BASE_GAP - MIN_GAP) * progress
 	var current_interval: float = BASE_INTERVAL - (BASE_INTERVAL - MIN_INTERVAL) * progress
 
-	# --- SPAWNING: one synchronized pattern, applied to BOTH lanes ---
+	# --- SPAWNING: single shared pillar stream ---
 	pillar_timer += delta
 	if pillar_timer >= current_interval:
 		pillar_timer = 0.0
-		var gap_center: float = randf_range(320.0, 760.0)
-		_spawn_lane_pair(p1_pillars, -1.0, gap_center, current_gap, current_speed)
+		var gap_center: float = randf_range(280.0, 800.0)
+		_spawn_lane_pair(pillars_container, -1.0, gap_center, current_gap, current_speed)
 
 	# --- SURVIVAL DISTANCE (progress tiebreaker) ---
 	for pd in GameManager.players:
@@ -130,13 +132,10 @@ func finish_minigame() -> void:
 	for pid in reversed_eliminations:
 		final_rank.append(pid)
 
-	# Tie: both players survived the whole round with identical distance,
-	# or both were eliminated.
+	# Tie: multiple players survived the entire round with identical distance
 	var is_tie: bool = false
-	if eliminated_order.is_empty() and survivors.size() == 2:
-		is_tie = is_equal_approx(player_distance.get(0, 0.0), player_distance.get(1, 0.0))
-	elif eliminated_order.size() == 2:
-		is_tie = true
+	if eliminated_order.is_empty() and survivors.size() >= 2:
+		is_tie = is_equal_approx(player_distance.get(survivors[0], 0.0), player_distance.get(survivors[1], 0.0))
 
 	GameManager.call_deferred("complete_minigame", final_rank, is_tie)
 

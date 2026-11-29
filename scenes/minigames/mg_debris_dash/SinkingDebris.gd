@@ -22,6 +22,9 @@ func _physics_process(delta: float) -> void:
 	if drift_direction != 0.0 and drift_speed > 0.0:
 		_drift_phase += drift_speed * delta / maxf(1.0, drift_range) * TAU
 		position.y = _drift_origin_y + drift_direction * drift_range * sin(_drift_phase)
+	# Free once scrolled completely off the left edge of the viewport
+	if global_position.x < -160.0:
+		queue_free()
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is FishPlayer:

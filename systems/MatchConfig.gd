@@ -44,6 +44,7 @@ func get_bg_color() -> Color:
 func duplicate_config() -> MatchConfig:
 	var copy = MatchConfig.new()
 	copy.round_time = round_time
+	copy.round_time_customized = round_time_customized
 	copy.background_theme = background_theme
 	copy.enabled_minigames = enabled_minigames.duplicate()
 	copy.bot_count = bot_count

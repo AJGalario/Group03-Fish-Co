@@ -15,12 +15,12 @@ var tank_max_x: float = 900.0
 var water_surface_y: float = 620.0
 var tank_floor_y: float = 1000.0
 
-# Movement physics
-const SWIM_SPEED_X: float = 380.0
-const SWIM_SPEED_Y: float = 320.0
-const BASE_LAUNCH_IMPULSE: float = -760.0
-const AIR_GRAVITY: float = 1150.0
-const AIR_STEER_SPEED: float = 290.0
+# Movement physics (balanced so deep/charged launches cleanly reach top pellets)
+const SWIM_SPEED_X: float = 420.0
+const SWIM_SPEED_Y: float = 350.0
+const BASE_LAUNCH_IMPULSE: float = -820.0
+const AIR_GRAVITY: float = 860.0
+const AIR_STEER_SPEED: float = 340.0
 
 # Charge & Depth mechanics
 var charge_level: float = 0.0          # 0.0 to 1.0
@@ -179,12 +179,12 @@ func _on_surface_breached() -> void:
 	var effective_depth = maxf(deepest_depth_charge, current_depth)
 	var effective_charge = maxf(charge_level, propel_power)
 
-	# Power multiplier scales with both depth and charge
-	# Uncharged tap near surface = ~0.8x (-608 impulse)
-	# Full charge + floor depth = ~1.85x (-1406 impulse)
-	var depth_bonus = effective_depth * 0.55
-	var charge_bonus = effective_charge * 0.50
-	var launch_mult = 0.8 + depth_bonus + charge_bonus
+	# Power multiplier scales with both depth and charge:
+	# Uncharged surface hop = ~0.95x (-779 impulse, reaches mid pellets)
+	# Full charge + floor depth = ~2.00x (-1640 impulse, easily reaches top pellets)
+	var depth_bonus = effective_depth * 0.45
+	var charge_bonus = effective_charge * 0.60
+	var launch_mult = 0.95 + depth_bonus + charge_bonus
 
 	velocity.y = BASE_LAUNCH_IMPULSE * launch_mult
 
@@ -260,27 +260,27 @@ func _process_stun_state(delta: float) -> void:
 func _process_human_input(delta: float) -> void:
 	var move_x = Input.get_axis(input_prefix + "left", input_prefix + "right")
 	var move_y = Input.get_axis(input_prefix + "up", input_prefix + "down")
-	var jump_held = Input.is_action_pressed(input_prefix + "jump") or Input.is_action_pressed(input_prefix + "action")
-	var jump_just_released = Input.is_action_just_released(input_prefix + "jump") or Input.is_action_just_released(input_prefix + "action")
+	var charge_held = Input.is_action_pressed(input_prefix + "action")
+	var charge_just_released = Input.is_action_just_released(input_prefix + "action")
 
 	if is_airborne:
 		# In air: affected by gravity and horizontal air steering
 		velocity.y += AIR_GRAVITY * delta
-		velocity.x = lerpf(velocity.x, move_x * AIR_STEER_SPEED, 0.14)
+		velocity.x = lerpf(velocity.x, move_x * AIR_STEER_SPEED, 0.16)
 
-		# Dive controls: Player must steer/aim DOWN to dive head-on
-		if velocity.y > 40.0:
+		# Dive controls: Player can hold DOWN anytime from near-apex onward to dive cleanly
+		if velocity.y > -50.0:
 			if move_y > 0.2:
 				is_diving_stance = true
 				if _dive_indicator:
 					_dive_indicator.visible = true
 					_dive_indicator.text = "⬇ NOSE-DOWN DIVE! ⬇"
 					_dive_indicator.add_theme_color_override("font_color", Color(0.3, 1.0, 0.7))
-			else:
+			elif velocity.y > 40.0:
 				is_diving_stance = false
 				if _dive_indicator:
 					_dive_indicator.visible = true
-					_dive_indicator.text = "⚠️ PRESS [DOWN] TO DIVE!"
+					_dive_indicator.text = "⚠️ HOLD [DOWN] TO DIVE!"
 					_dive_indicator.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
 		else:
 			is_diving_stance = false
@@ -290,21 +290,20 @@ func _process_human_input(delta: float) -> void:
 		# Underwater: Swimming, Charging, and Propelling
 		var current_depth = clampf((position.y - water_surface_y) / (tank_floor_y - water_surface_y), 0.0, 1.0)
 
-		# Handle Charging
-		if jump_held:
+		# Handle Charging (hold Action without forcing upward swim!)
+		if charge_held:
 			is_charging = true
-			charge_level = minf(charge_level + delta * 1.5, 1.0)
-			# Deepest depth reached while charging powers the launch!
+			charge_level = minf(charge_level + delta * 1.65, 1.0)
+			# Deepest depth reached while charging powers the launch
 			deepest_depth_charge = maxf(deepest_depth_charge, current_depth)
-		elif jump_just_released and is_charging:
-			# Released charge underwater -> Trigger upward propulsion burst!
+		elif charge_just_released and is_charging:
+			# Released charge underwater -> Trigger upward propulsion rocket!
 			is_charging = false
-			if charge_level > 0.15:
-				is_propelling = true
-				propel_power = charge_level
-				var depth_propel_boost = 1.0 + deepest_depth_charge * 0.6
-				velocity.y = -SWIM_SPEED_Y * lerpf(1.3, 2.2, charge_level) * depth_propel_boost
-				_show_floating_text("PROPEL! 🚀", Color(1.0, 0.9, 0.3))
+			propel_power = charge_level
+			is_propelling = true
+			var depth_propel_boost = 1.0 + deepest_depth_charge * 0.65
+			velocity.y = -SWIM_SPEED_Y * lerpf(1.6, 2.7, charge_level) * depth_propel_boost
+			_show_floating_text("LAUNCH! 🚀" if charge_level >= 0.6 else "HOP!", Color(1.0, 0.9, 0.3))
 
 		# Standard swimming velocities
 		var target_vx = move_x * SWIM_SPEED_X
@@ -312,21 +311,23 @@ func _process_human_input(delta: float) -> void:
 
 		if not is_propelling:
 			var target_vy = move_y * SWIM_SPEED_Y
-			if jump_held or move_y < -0.2:
-				# Upward swimming effort
+			# While holding charge without pressing Up, gently brace/sink slightly to build depth
+			if charge_held and absf(move_y) < 0.15:
+				target_vy = 85.0
+			elif move_y < -0.2:
 				target_vy = -SWIM_SPEED_Y * 1.35
 			velocity.y = lerpf(velocity.y, target_vy, 0.25)
 		else:
-			# Decelerate propulsion gradually if still submerged
-			velocity.y = lerpf(velocity.y, move_y * SWIM_SPEED_Y, delta * 3.5)
-			if velocity.y > -80.0:
+			# Keep rocketing up until surface breach or player steers down
+			if move_y > 0.35:
 				is_propelling = false
+				velocity.y = lerpf(velocity.y, move_y * SWIM_SPEED_Y, delta * 5.0)
 
 		# Update Charge Bar UI
 		_update_charge_ui(current_depth)
 
 		# Trigger surface breach launch when fish reaches water surface
-		if (jump_held or move_y < -0.1 or is_propelling or velocity.y < -150.0) and position.y <= water_surface_y + 35.0:
+		if (move_y < -0.1 or is_propelling or velocity.y < -150.0) and position.y <= water_surface_y + 35.0:
 			position.y = water_surface_y - 2.0
 			is_airborne = true
 			_on_surface_breached()

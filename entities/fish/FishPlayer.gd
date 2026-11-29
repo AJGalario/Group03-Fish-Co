@@ -246,9 +246,11 @@ func perform_tail_slap() -> void:
 	slap_cooldown = 0.8
 	if slap_hitbox:
 		slap_hitbox.monitoring = true
+		var sign_x: float = 1.0 if $Visuals.scale.x >= 0.0 else -1.0
+		var rest_x: float = sign_x * body_scale
 		var tween = create_tween()
-		tween.tween_property($Visuals, "scale:x", $Visuals.scale.x * 1.4, 0.1)
-		tween.tween_property($Visuals, "scale:x", $Visuals.scale.x, 0.1)
+		tween.tween_property($Visuals, "scale:x", rest_x * 1.4, 0.1)
+		tween.tween_property($Visuals, "scale:x", rest_x, 0.1)
 		await get_tree().create_timer(0.2).timeout
 		if slap_hitbox:
 			slap_hitbox.monitoring = false

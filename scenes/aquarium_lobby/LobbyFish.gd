@@ -144,8 +144,8 @@ func _process_human(delta: float) -> void:
 			_has_claimed = true
 			_on_player_claimed()
 
-	if move_x != 0.0:
-		scale.x = 1.0 if move_x > 0.0 else -1.0
+	if move_x != 0.0 and _sprite:
+		_sprite.scale.x = -2.8 if move_x > 0.0 else 2.8
 
 func _on_player_claimed() -> void:
 	var scheme_name = "WASD"
@@ -175,8 +175,8 @@ func _process_bot(delta: float) -> void:
 
 	velocity = lerp(velocity, dir * BOT_SPEED, 0.08)
 
-	if dir.x != 0.0:
-		scale.x = 1.0 if dir.x > 0.0 else -1.0
+	if dir.x != 0.0 and _sprite:
+		_sprite.scale.x = -2.8 if dir.x > 0.0 else 2.8
 
 func _pick_bot_target() -> void:
 	var half_w : float = 220.0

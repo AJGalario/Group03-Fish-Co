@@ -1,13 +1,8 @@
 extends Control
 
-# Aquarium Lobby â€” 4-player home tank with dynamic fish dropping & claiming.
-# Features:
-#   â€¢ 4 distinct player columns so dropping fish never collide
-#   â€¢ "Drop fish (Add player)" button to dynamically drop up to 4 fish
-#   â€¢ Upper-left Back button with "Leave Aquarium?" confirmation modal
-#   â€¢ Human players move freely in 6 directions to claim their avatar ("Move to claim!")
-#   â€¢ Bots wander autonomously in 6 directions
-#   â€¢ Auto-detection of control schemes (WASD, Arrows, Gamepads, IJKL, Numpad)
+# Aquarium Lobby - the two-player home tank.
+# Redesigned with the shared UI system: ocean backdrop, rising bubbles,
+# two clearly identified player fish, and styled mode buttons.
 
 const BUBBLE_TEXTURE := preload("res://assets/generated/ui_bubble.png")
 const LobbyFishScript := preload("res://scenes/aquarium_lobby/LobbyFish.gd")
@@ -15,24 +10,14 @@ const LobbyFishScript := preload("res://scenes/aquarium_lobby/LobbyFish.gd")
 @onready var settings_modal: Control = $SettingsLayer/MatchSettingsDialog
 @onready var fish_container: Node2D = $FishContainer
 @onready var player_count_label: Label = $HUD/TopBar/StatusLabel
+@onready var bottom_bar: HBoxContainer = $HUD/BottomBar
 @onready var vs_btn: Button = $HUD/BottomBar/VsBtn
 @onready var coop_btn: Button = $HUD/BottomBar/CoopBtn
 @onready var settings_btn: Button = $HUD/BottomBar/SettingsBtn
-@onready var drop_fish_btn: Button = $HUD/BottomBar/DropFishBtn
-@onready var back_btn: Button = $HUD/BackBtn
 
-# Leave Aquarium floating confirmation modal
-@onready var leave_dialog_layer: CanvasLayer = $LeaveDialogLayer
-@onready var stay_btn: Button = $LeaveDialogLayer/DialogBox/VBox/Buttons/StayBtn
-@onready var leave_btn: Button = $LeaveDialogLayer/DialogBox/VBox/Buttons/LeaveBtn
-
-# 4 fixed column X positions inside the 1920-wide tank
-const COLUMNS : Array[float] = [340.0, 700.0, 1060.0, 1420.0]
-
-var _controls_hint: Label
+var humans_btn: Button = null
 
 func _ready() -> void:
-	# Ensure at least 2-player pool (humans + bots according to match settings)
 	if GameManager.players.size() < 2:
 		GameManager.setup_local_players(2)
 
@@ -40,127 +25,85 @@ func _ready() -> void:
 		settings_modal.config_saved.connect(_on_config_saved)
 		settings_modal.visible = false
 
-	if leave_dialog_layer:
-		leave_dialog_layer.visible = false
+	_add_human_count_button()
 
 	vs_btn.pressed.connect(_on_vs_mode_pressed)
 	coop_btn.pressed.connect(_on_coop_mode_pressed)
 	settings_btn.pressed.connect(_on_settings_pressed)
-	drop_fish_btn.pressed.connect(_on_drop_fish_pressed)
-	back_btn.pressed.connect(_on_back_pressed)
-
-	if stay_btn:
-		stay_btn.pressed.connect(_on_stay_pressed)
-	if leave_btn:
-		leave_btn.pressed.connect(_on_leave_pressed)
 
 	_build_ambience()
-	_build_controls_hint()
 	_populate_initial_fishes()
 	_refresh_lobby_ui()
 
+func _add_human_count_button() -> void:
+	if bottom_bar == null:
+		return
+	humans_btn = Button.new()
+	humans_btn.custom_minimum_size = Vector2(240, 64)
+	humans_btn.pressed.connect(_on_humans_btn_pressed)
+	bottom_bar.add_child(humans_btn)
+	bottom_bar.move_child(humans_btn, 0)
+
 func _build_ambience() -> void:
-	var bg: TextureRect = TextureRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.z_index = -2
-	add_child(bg)
-	UIHelpers.apply_ocean_gradient(bg)
+	# Authentic pet-shop display tank backdrop with subtle theme tint & bubbles
+	var tint: Color = GameManager.match_config.get_bg_color() if GameManager.match_config else Color(0.05, 0.2, 0.34)
+	tint.a = 0.16
+	UIHelpers.build_aquarium_backdrop(self, tint, 14)
 
-	var bubbles: Control = Control.new()
-	bubbles.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bubbles.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bubbles.z_index = -1
-	add_child(bubbles)
-	UIHelpers.spawn_bubbles(bubbles, BUBBLE_TEXTURE, 14, Vector2(1920, 1080))
-
-func _build_controls_hint() -> void:
-	var top_bar = get_node_or_null("HUD/TopBar")
-	if top_bar:
-		_controls_hint = Label.new()
-		_controls_hint.text = "P1: WASD  |  P2: Arrow Keys  |  P3: Gamepad 1 / IJKL  |  P4: Gamepad 2 / Numpad"
-		_controls_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_controls_hint.add_theme_font_size_override("font_size", 16)
-		_controls_hint.add_theme_color_override("font_color", Color(0.65, 0.85, 0.95, 0.85))
-		top_bar.add_child(_controls_hint)
+	var title_lbl: Label = get_node_or_null("HUD/TopBar/Title")
+	if title_lbl:
+		title_lbl.text = "FISH CO. PET SHOP — DISPLAY TANK"
 
 func _populate_initial_fishes() -> void:
 	for child in fish_container.get_children():
 		child.queue_free()
 
-	for i in range(GameManager.players.size()):
-		_spawn_player_fish(i, false)
+	var count: int = GameManager.players.size()
+	var span_left: float = 360.0
+	var span_right: float = 1560.0
+	for i in range(count):
+		var pd: PlayerData = GameManager.players[i]
+		var t: float = float(i) / float(maxi(1, count - 1)) if count > 1 else 0.5
+		var spawn_x: float = lerpf(span_left, span_right, t)
+		var spawn_y: float = 480.0 + (80.0 if i % 2 == 0 else -40.0)
+		_spawn_player_fish(pd, Vector2(spawn_x, spawn_y))
 
-func _spawn_player_fish(player_idx: int, animate_drop: bool = false) -> void:
-	var pd = GameManager.players[player_idx]
-	var col_x = COLUMNS[player_idx % COLUMNS.size()]
-
-	var fish = CharacterBody2D.new()
+func _spawn_player_fish(pd: PlayerData, spawn_pos: Vector2) -> void:
+	var fish: CharacterBody2D = CharacterBody2D.new()
 	fish.set_script(LobbyFishScript)
 	fish.player_id = pd.player_id
 	fish.is_bot = pd.is_bot
 	fish.player_name = pd.player_name
 	fish.player_color = pd.get_color()
-	fish.position = Vector2(col_x, 540.0)
-
 	fish_container.add_child(fish)
-
-	if animate_drop and fish.has_method("drop_into_tank"):
-		fish.drop_into_tank(Vector2(col_x, 540.0))
+	fish.drop_into_tank(spawn_pos)
 
 func _refresh_lobby_ui() -> void:
-	var count = GameManager.players.size()
+	if humans_btn:
+		humans_btn.text = "Humans: %dP" % GameManager.human_player_count
 	if player_count_label:
-		player_count_label.text = "%d fish ready  |  Theme: %s  |  Round length: %ds" % [
-			count,
+		var total_p: int = GameManager.players.size()
+		var bot_p: int = 0
+		for pd in GameManager.players:
+			if pd.is_bot:
+				bot_p += 1
+		var human_p: int = total_p - bot_p
+		player_count_label.text = "%d fish ready (%dH / %dB)  |  Theme: %s  |  Round length: %ds" % [
+			total_p,
+			human_p,
+			bot_p,
 			MatchConfig.THEME_NAMES.get(GameManager.match_config.background_theme, "Ocean"),
 			int(GameManager.match_config.round_time)
 		]
 
-	if drop_fish_btn:
-		if count >= 4:
-			drop_fish_btn.text = "Tank Full (Reset to 2)"
-		else:
-			drop_fish_btn.text = "Drop fish (+ Player %d)" % (count + 1)
-
-func _on_drop_fish_pressed() -> void:
-	var current_count = GameManager.players.size()
-	if current_count < 4:
-		var names = ["Bubbles", "Finley", "Nemo", "Grim"]
-		var new_idx = current_count
-		var p = PlayerData.new()
-		p.player_id = new_idx
-		p.peer_id = 1
-		p.player_name = names[new_idx % names.size()]
-		p.character_skin = new_idx
-		p.is_local_controlled = true
-		p.is_bot = false
-		GameManager.players.append(p)
-
-		_spawn_player_fish(new_idx, true)
-		_refresh_lobby_ui()
-	else:
-		# If tank is already full (4 fish), clicking resets to 2 fish
-		GameManager.setup_local_players(2)
-		_populate_initial_fishes()
-		_refresh_lobby_ui()
-
-func _on_back_pressed() -> void:
-	if leave_dialog_layer:
-		leave_dialog_layer.visible = true
-
-func _on_stay_pressed() -> void:
-	if leave_dialog_layer:
-		leave_dialog_layer.visible = false
-
-func _on_leave_pressed() -> void:
-	if SceneLoader:
-		SceneLoader.change_scene("res://scenes/main_menu/MainMenu.tscn")
-	else:
-		get_tree().change_scene_to_file("res://scenes/main_menu/MainMenu.tscn")
+func _on_humans_btn_pressed() -> void:
+	var next_humans: int = (GameManager.human_player_count % 4) + 1
+	GameManager.setup_local_players(next_humans)
+	_populate_initial_fishes()
+	_refresh_lobby_ui()
 
 func _on_config_saved() -> void:
-	# Re-setup players based on any updated bot settings
-	GameManager.setup_local_players(clampi(GameManager.players.size(), 2, 4))
+	GameManager.setup_local_players()
 	_populate_initial_fishes()
 	_refresh_lobby_ui()
 
@@ -168,19 +111,18 @@ func _on_settings_pressed() -> void:
 	if settings_modal:
 		settings_modal.open_settings()
 
+# --- Game Mode Starters (2-4P guarded) ---
+
 func _on_vs_mode_pressed() -> void:
 	if GameManager.players.size() < 2:
 		player_count_label.text = "VS MODE NEEDS AT LEAST 2 PLAYERS!"
+		push_warning("AquariumLobby: VS mode blocked - fewer than 2 players initialized")
 		return
 	GameManager.start_game_loop(GameManager.GameCategory.VS)
 
 func _on_coop_mode_pressed() -> void:
 	if GameManager.players.size() < 2:
 		player_count_label.text = "CO-OP NEEDS AT LEAST 2 PLAYERS!"
+		push_warning("AquariumLobby: Co-op blocked - fewer than 2 players initialized")
 		return
-	var target := "res://scenes/coop/CoopLevelSelect.tscn"
-	var sl := get_node_or_null("/root/SceneLoader")
-	if sl:
-		sl.change_scene(target)
-	else:
-		get_tree().change_scene_to_file(target)
+	SceneLoader.change_scene("res://scenes/coop/CoopLevelSelect.tscn")
