@@ -20,9 +20,6 @@ var last_round_ranks: Array = []
 var last_round_points: Dictionary = {}   # player_id -> points earned this round
 var last_round_tie: bool = false
 
-# Co-op progression — highest level number the players have unlocked (starts at 1)
-var coop_highest_unlocked_level: int = 1
-
 # --- SESSION CONFIGURATION ---
 # Editor-configurable default number of minigames per VS session
 @export var max_rounds: int = 5

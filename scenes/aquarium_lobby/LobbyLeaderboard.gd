@@ -84,7 +84,7 @@ func refresh_leaderboard() -> void:
 		child.queue_free()
 
 	# Sort players descending by total_score
-	var sorted_players: Array[PlayerData] = GameManager.players.duplicate()
+	var sorted_players: Array[PlayerData] = Array(GameManager.players.duplicate(), TYPE_OBJECT, "PlayerData", null)
 	sorted_players.sort_custom(func(a: PlayerData, b: PlayerData): return a.total_score > b.total_score)
 
 	var medals := ["🥇", "🥈", "🥉", "4️⃣"]
@@ -92,7 +92,7 @@ func refresh_leaderboard() -> void:
 	for i in range(sorted_players.size()):
 		var pd: PlayerData = sorted_players[i]
 		var row := HBoxContainer.new()
-		row.theme_override_constants.separation = 10
+		row.add_theme_constant_override("separation", 10)
 
 		# Rank medal
 		var rank_lbl := Label.new()
