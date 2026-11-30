@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://bnlfotblyetl8" path="res://scenes/aquarium_lobby/AquariumLobby.gd" id="1_lobby"]
 [ext_resource type="PackedScene" uid="uid://dmcfgmodal123" path="res://scenes/aquarium_lobby/MatchSettingsDialog.tscn" id="2_settings"]
-[ext_resource type="Theme" uid="uid://dsn3b1ay21xmr" path="res://ui/theme/FishCoTheme.tres" id="3_theme"]
-[ext_resource type="PackedScene" path="res://scenes/aquarium_lobby/LobbyLeaderboard.tscn" id="4_leaderboard"]
-[ext_resource type="AudioStream" path="res://bg music/Lobby Music.wav" id="5_lobby_bgm"]
-[ext_resource type="Script" path="res://systems/audio/SceneAudio.gd" id="6_audio"]
+[ext_resource type="Theme" uid="uid://316nsy7uqpiy" path="res://ui/theme/FishCoTheme.tres" id="3_theme"]
+[ext_resource type="PackedScene" uid="uid://cboard8876412" path="res://scenes/aquarium_lobby/LobbyLeaderboard.tscn" id="4_leaderboard"]
+[ext_resource type="AudioStream" uid="uid://37gujc08s7lu" path="res://bg music/Lobby Music.wav" id="5_lobby_bgm"]
+[ext_resource type="Script" uid="uid://duv04j18cmbhp" path="res://systems/audio/SceneAudio.gd" id="6_audio"]
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="7_game_settings"]
 
 [node name="AquariumLobby" type="Control" unique_id=905662787]
@@ -18,7 +18,7 @@ grow_vertical = 2
 theme = ExtResource("3_theme")
 script = ExtResource("1_lobby")
 
-[node name="SceneAudio" type="Node" parent="."]
+[node name="SceneAudio" type="Node" parent="." unique_id=970617337]
 script = ExtResource("6_audio")
 bgm_stream = ExtResource("5_lobby_bgm")
 
@@ -35,7 +35,7 @@ offset_bottom = 87.0
 theme = ExtResource("3_theme")
 text = "Leave Aquarium"
 
-[node name="GameSettingsBtn" type="Button" parent="HUD"]
+[node name="GameSettingsBtn" type="Button" parent="HUD" unique_id=266114492]
 custom_minimum_size = Vector2(160, 52)
 anchors_preset = 1
 anchor_left = 1.0
@@ -86,11 +86,6 @@ theme = ExtResource("3_theme")
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="DropFishBtn" type="Button" parent="HUD/BottomBar" unique_id=959765833]
-custom_minimum_size = Vector2(270, 64)
-layout_mode = 2
-text = "Drop fish (Add player)"
-
 [node name="SettingsBtn" type="Button" parent="HUD/BottomBar" unique_id=1744846764]
 custom_minimum_size = Vector2(230, 64)
 layout_mode = 2
@@ -107,7 +102,7 @@ custom_minimum_size = Vector2(250, 64)
 layout_mode = 2
 text = "Play Co-Op Mode"
 
-[node name="LobbyLeaderboard" parent="HUD" instance=ExtResource("4_leaderboard")]
+[node name="LobbyLeaderboard" parent="HUD" unique_id=266334366 instance=ExtResource("4_leaderboard")]
 
 [node name="LeaveDialogLayer" type="CanvasLayer" parent="." unique_id=1123616527]
 layer = 20
@@ -175,5 +170,5 @@ layer = 10
 [node name="MatchSettingsDialog" parent="SettingsLayer" unique_id=456084407 instance=ExtResource("2_settings")]
 visible = false
 
-[node name="GameSettingsMenu" parent="SettingsLayer" instance=ExtResource("7_game_settings")]
+[node name="GameSettingsMenu" parent="SettingsLayer" unique_id=753941141 instance=ExtResource("7_game_settings")]
 visible = false
