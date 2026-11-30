@@ -7,7 +7,6 @@ cutoff_hz = 1400.0
 [sub_resource type="AudioEffectReverb" id="AudioEffectReverb_music"]
 resource_name = "AquariumReverb"
 room_size = 0.3
-damping = 0.5
 wet = 0.2
 
 [sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_sfx"]
