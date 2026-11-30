@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/SettingsMenu.gd" id="1_script"]
+[ext_resource type="Theme" path="res://ui/theme/FishCoTheme.tres" id="2_theme"]
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="DimOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.04, 0.09, 0.72)
+
+[node name="Panel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(900, 700)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -350.0
+offset_right = 450.0
+offset_bottom = 350.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "GAME SETTINGS"
+horizontal_alignment = 1
+
+[node name="Tabs" type="TabContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="AudioDisplay" type="VBoxContainer" parent="Panel/Margin/VBox/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 22
+metadata/_tab_index = 0
+metadata/_tab_name = "Audio & Brightness"
+
+[node name="SpacerTop" type="Control" parent="Panel/Margin/VBox/Tabs/AudioDisplay"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="Grid" type="GridContainer" parent="Panel/Margin/VBox/Tabs/AudioDisplay"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 24
+columns = 2
+
+[node name="MasterLabel" type="Label" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Master Volume:"
+
+[node name="MasterBox" type="HBoxContainer" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MasterSlider" type="HSlider" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid/MasterBox"]
+custom_minimum_size = Vector2(320, 32)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="MasterVal" type="Label" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid/MasterBox"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "100%"
+
+[node name="MusicLabel" type="Label" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Music Volume:"
+
+[node name="MusicBox" type="HBoxContainer" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MusicSlider" type="HSlider" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid/MusicBox"]
+custom_minimum_size = Vector2(320, 32)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="MusicVal" type="Label" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid/MusicBox"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "100%"
+
+[node name="SfxLabel" type="Label" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "SFX Volume:"
+
+[node name="SfxBox" type="HBoxContainer" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SfxSlider" type="HSlider" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid/SfxBox"]
+custom_minimum_size = Vector2(320, 32)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="SfxVal" type="Label" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid/SfxBox"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "100%"
+
+[node name="BrightLabel" type="Label" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Screen Brightness:"
+
+[node name="BrightBox" type="HBoxContainer" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BrightSlider" type="HSlider" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid/BrightBox"]
+custom_minimum_size = Vector2(320, 32)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 50.0
+max_value = 150.0
+step = 1.0
+value = 100.0
+
+[node name="BrightVal" type="Label" parent="Panel/Margin/VBox/Tabs/AudioDisplay/Grid/BrightBox"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "100%"
+
+[node name="Controls" type="VBoxContainer" parent="Panel/Margin/VBox/Tabs"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+metadata/_tab_index = 1
+metadata/_tab_name = "Controls"
+
+[node name="PlayerRow" type="HBoxContainer" parent="Panel/Margin/VBox/Tabs/Controls"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="PlayerLbl" type="Label" parent="Panel/Margin/VBox/Tabs/Controls/PlayerRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Configure Player:"
+
+[node name="PlayerOption" type="OptionButton" parent="Panel/Margin/VBox/Tabs/Controls/PlayerRow"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+
+[node name="ResetControlsBtn" type="Button" parent="Panel/Margin/VBox/Tabs/Controls/PlayerRow"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+text = "Reset Controls to Default"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/VBox/Tabs/Controls"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ControlsGrid" type="GridContainer" parent="Panel/Margin/VBox/Tabs/Controls/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 6
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="RebindHint" type="Label" parent="Panel/Margin/VBox/Tabs/Controls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Click any key button and press a new key to rebind. Changes are saved automatically."
+horizontal_alignment = 1
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ResetAllBtn" type="Button" parent="Panel/Margin/VBox/Footer"]
+custom_minimum_size = Vector2(240, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Reset All to Default"
+
+[node name="CloseBtn" type="Button" parent="Panel/Margin/VBox/Footer"]
+custom_minimum_size = Vector2(220, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Save & Close"

@@ -19,6 +19,8 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [autoload]
 
 AudioManager="*res://autoloads/AudioManager.gd"
+SettingsManager="*res://autoloads/SettingsManager.gd"
+FadeTransition="*res://autoloads/FadeTransition.gd"
 EventBus="*res://autoloads/EventBus.gd"
 GameManager="*res://autoloads/GameManager.gd"
 NetworkManager="*res://autoloads/NetworkManager.gd"

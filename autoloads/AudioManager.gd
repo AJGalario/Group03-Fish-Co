@@ -19,6 +19,9 @@ const SFX_SLAP: String = "res://assets/audio/sfx/slap.wav"
 const SFX_COUNTDOWN_BEEP: String = "res://assets/audio/sfx/countdown_beep.wav"
 const SFX_COUNTDOWN_GO: String = "res://assets/audio/sfx/countdown_go.wav"
 const SFX_VICTORY: String = "res://assets/audio/sfx/victory.wav"
+const SFX_DOOR_CHIME: String = "res://assets/audio/sfx/door_chime.wav"
+const SFX_LOADING: String = "res://bg music/loading effect.wav"
+const SFX_ADOPTION_VICTORY: String = "res://bg music/victory.wav"
 
 # Internal Audio Players
 var _bgm_a: AudioStreamPlayer
@@ -29,6 +32,9 @@ var _bgm_tween: Tween = null
 
 var _ambient_player: AudioStreamPlayer
 var _ambient_tween: Tween = null
+
+var _loading_player: AudioStreamPlayer
+var _loading_tween: Tween = null
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_pool_size: int = 12
@@ -67,18 +73,28 @@ func _create_audio_players() -> void:
 	_bgm_a = AudioStreamPlayer.new()
 	_bgm_a.bus = "Music"
 	_bgm_a.name = "BgmPlayerA"
+	_bgm_a.finished.connect(_on_bgm_finished.bind(_bgm_a))
 	add_child(_bgm_a)
 
 	_bgm_b = AudioStreamPlayer.new()
 	_bgm_b.bus = "Music"
 	_bgm_b.name = "BgmPlayerB"
+	_bgm_b.finished.connect(_on_bgm_finished.bind(_bgm_b))
 	add_child(_bgm_b)
 
 	# Ambient loop player
 	_ambient_player = AudioStreamPlayer.new()
 	_ambient_player.bus = "Ambience"
 	_ambient_player.name = "AmbientPlayer"
+	_ambient_player.finished.connect(_on_ambient_finished)
 	add_child(_ambient_player)
+
+	# Loading transition SFX player
+	_loading_player = AudioStreamPlayer.new()
+	_loading_player.bus = "SFX"
+	_loading_player.name = "LoadingSfxPlayer"
+	_loading_player.finished.connect(_on_loading_finished)
+	add_child(_loading_player)
 
 	# SFX Player Pool
 	for i in range(_sfx_pool_size):
@@ -88,10 +104,35 @@ func _create_audio_players() -> void:
 		add_child(p)
 		_sfx_pool.append(p)
 
+func _on_bgm_finished(player: AudioStreamPlayer) -> void:
+	# Guarantee looping even if WAV import settings didn't set loop_mode
+	if player == _current_bgm_player and _current_stream_path != "" and player.stream:
+		player.play()
+
+func _on_ambient_finished() -> void:
+	if _ambient_player and _ambient_player.stream:
+		_ambient_player.play()
+
+func _on_loading_finished() -> void:
+	if _loading_player and _loading_player.get_meta("active", false) and _loading_player.stream:
+		_loading_player.play()
+
+func _ensure_stream_loops(stream: AudioStream) -> void:
+	if stream is AudioStreamWAV:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		if stream.loop_end <= 0 and stream.data.size() > 0:
+			var bytes_per_sample: int = 2 if stream.format == AudioStreamWAV.FORMAT_16_BITS else 1
+			var channels: int = 2 if stream.stereo else 1
+			stream.loop_begin = 0
+			stream.loop_end = stream.data.size() / (bytes_per_sample * channels)
+	elif stream is AudioStreamOggVorbis or stream is AudioStreamMP3:
+		stream.loop = true
+
 func _preload_common_sounds() -> void:
 	for path in [
 		SFX_BUBBLE_POP, SFX_BUTTON_CLICK, SFX_SPLASH, SFX_SLAP,
-		SFX_COUNTDOWN_BEEP, SFX_COUNTDOWN_GO, SFX_VICTORY
+		SFX_COUNTDOWN_BEEP, SFX_COUNTDOWN_GO, SFX_VICTORY,
+		SFX_DOOR_CHIME, SFX_LOADING, SFX_ADOPTION_VICTORY
 	]:
 		if ResourceLoader.exists(path):
 			_stream_cache[path] = load(path)
@@ -122,6 +163,8 @@ func play_music(stream_or_path: Variant, crossfade_time: float = 1.0, volume_db:
 
 	if not stream:
 		return
+
+	_ensure_stream_loops(stream)
 
 	# If the same stream is already playing on the active player, just adjust volume/pitch
 	if _current_bgm_player and _current_bgm_player.playing and _current_stream_path == path_key:
@@ -173,6 +216,8 @@ func play_ambience(stream_or_path: Variant, volume_db: float = -4.0, fade_time: 
 
 	if _ambient_player.playing and _ambient_player.stream == stream:
 		return
+
+	_ensure_stream_loops(stream)
 
 	_ambient_player.stream = stream
 	_ambient_player.volume_db = -60.0
@@ -231,6 +276,42 @@ func play_countdown(is_go: bool = false) -> void:
 
 func play_victory() -> void:
 	play_sfx(SFX_VICTORY, 2.0, 1.0, 0.0)
+
+func play_adoption_victory() -> void:
+	var stream := get_stream(SFX_ADOPTION_VICTORY)
+	if stream:
+		play_sfx(stream, 2.5, 1.0, 0.0)
+	else:
+		play_victory()
+
+func play_door_chime(volume_db: float = 1.0) -> void:
+	play_sfx(SFX_DOOR_CHIME, volume_db, 1.0, 0.02)
+
+func start_loading_sfx(volume_db: float = -2.0) -> void:
+	var stream := get_stream(SFX_LOADING)
+	if not stream or not _loading_player:
+		return
+	_ensure_stream_loops(stream)
+	if _loading_tween:
+		_loading_tween.kill()
+	_loading_player.set_meta("active", true)
+	_loading_player.stream = stream
+	_loading_player.volume_db = -30.0
+	_loading_player.play()
+	_loading_tween = create_tween()
+	_loading_tween.tween_property(_loading_player, "volume_db", volume_db, 0.25)
+
+func stop_loading_sfx(fade_time: float = 0.25) -> void:
+	if not _loading_player:
+		return
+	_loading_player.set_meta("active", false)
+	if not _loading_player.playing:
+		return
+	if _loading_tween:
+		_loading_tween.kill()
+	_loading_tween = create_tween()
+	_loading_tween.tween_property(_loading_player, "volume_db", -60.0, fade_time)
+	_loading_tween.tween_callback(_loading_player.stop)
 
 # ==============================================================================
 # AUDIO EFFECTS & FILTERS (Underwater & Reverb)

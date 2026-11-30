@@ -8,6 +8,8 @@ const BUBBLE_TEXTURE := preload("res://assets/generated/ui_bubble.png")
 const LobbyFishScript := preload("res://scenes/aquarium_lobby/LobbyFish.gd")
 
 @onready var settings_modal: Control = $SettingsLayer/MatchSettingsDialog
+@onready var game_settings_menu: Control = $SettingsLayer/GameSettingsMenu
+@onready var game_settings_btn: Button = $HUD/GameSettingsBtn
 @onready var fish_container: Node2D = $FishContainer
 @onready var player_count_label: Label = $HUD/TopBar/StatusLabel
 @onready var bottom_bar: HBoxContainer = $HUD/BottomBar
@@ -29,6 +31,8 @@ func _ready() -> void:
 	if settings_modal:
 		settings_modal.config_saved.connect(_on_config_saved)
 		settings_modal.visible = false
+	if game_settings_btn and game_settings_menu:
+		game_settings_btn.pressed.connect(func(): game_settings_menu.open_settings())
 
 	if back_btn and leave_dialog:
 		back_btn.pressed.connect(func(): leave_dialog.visible = true)

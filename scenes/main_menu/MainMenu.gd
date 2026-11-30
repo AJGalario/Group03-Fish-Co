@@ -7,6 +7,7 @@ extends Control
 const BUBBLE_TEXTURE := preload("res://assets/generated/ui_bubble.png")
 const SHOP_EXTERIOR := preload("res://assets/generated/pet_shop_exterior.png")
 const FISH_SHEET := preload("res://entities/fish/Fish_Sprite_Sheet_16.png")
+const SETTINGS_SCENE := preload("res://scenes/ui/SettingsMenu.tscn")
 
 # Center of the glowing display aquarium window inside pet_shop_exterior.png (1920x1080)
 const WINDOW_CENTER := Vector2(1130.0, 585.0)
@@ -17,6 +18,7 @@ var _title_box: VBoxContainer
 var _menu_panel: PanelContainer
 var _footer_lbl: Label
 var _flash_rect: ColorRect
+var _settings_menu: Control = null
 var _window_fishes: Array[Dictionary] = []
 var _is_entering: bool = false
 
@@ -144,7 +146,7 @@ func _build_buttons() -> void:
 	menu_box.add_child(play_btn)
 
 	var settings_btn: Button = Button.new()
-	settings_btn.text = "Match Settings"
+	settings_btn.text = "Settings"
 	settings_btn.custom_minimum_size = Vector2(360, 56)
 	settings_btn.pressed.connect(_on_settings_pressed)
 	menu_box.add_child(settings_btn)
@@ -168,12 +170,17 @@ func _build_buttons() -> void:
 	_footer_lbl.offset_bottom = -18
 	add_child(_footer_lbl)
 
-	# Aqua transition flash overlay used during the glass-entry zoom
+	# Black transition fade overlay used during the glass-entry zoom
 	_flash_rect = ColorRect.new()
 	_flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_flash_rect.color = Color(0.18, 0.78, 0.92, 0.0)
+	_flash_rect.color = Color(0.0, 0.0, 0.0, 0.0)
 	_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_flash_rect)
+
+	if SETTINGS_SCENE:
+		_settings_menu = SETTINGS_SCENE.instantiate()
+		_settings_menu.visible = false
+		add_child(_settings_menu)
 
 func _play_opening_establishing_shot() -> void:
 	# Smoothly glide in from outside the pet shop to frame the storefront
@@ -193,27 +200,30 @@ func _on_enter_aquarium_pressed() -> void:
 	if _is_entering:
 		return
 	_is_entering = true
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").play_door_chime()
 	GameManager.setup_local_players()
 	_zoom_into_aquarium("res://scenes/aquarium_lobby/AquariumLobby.tscn")
 
 func _on_settings_pressed() -> void:
 	if _is_entering:
 		return
-	_is_entering = true
-	GameManager.setup_local_players()
-	_zoom_into_aquarium("res://scenes/aquarium_lobby/AquariumLobby.tscn")
+	if _settings_menu and _settings_menu.has_method("open_settings"):
+		_settings_menu.open_settings()
 
 func _zoom_into_aquarium(target_scene: String) -> void:
-	# Fade UI chrome and zoom camera straight through the storefront aquarium window
+	# Fade UI chrome and zoom camera straight through the storefront aquarium window, fading smoothly to black
 	var zoom_tw: Tween = create_tween()
 	zoom_tw.set_parallel(true)
 	zoom_tw.tween_property(_title_box, "modulate:a", 0.0, 0.25)
 	zoom_tw.tween_property(_menu_panel, "modulate:a", 0.0, 0.25)
 	zoom_tw.tween_property(_footer_lbl, "modulate:a", 0.0, 0.2)
 	zoom_tw.tween_property(_shop_stage, "scale", Vector2(3.15, 3.15), 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	zoom_tw.tween_property(_flash_rect, "color:a", 0.92, 0.38).set_delay(0.72)
+	zoom_tw.tween_property(_flash_rect, "color:a", 1.0, 0.55).set_delay(0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	zoom_tw.chain().tween_callback(func():
-		get_tree().change_scene_to_file(target_scene))
+		get_tree().change_scene_to_file(target_scene)
+		if has_node("/root/FadeTransition"):
+			get_node("/root/FadeTransition").fade_in_from_black(0.55))
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()

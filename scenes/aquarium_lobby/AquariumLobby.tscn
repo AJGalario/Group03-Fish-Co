@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/aquarium_lobby/LobbyLeaderboard.tscn" id="4_leaderboard"]
 [ext_resource type="AudioStream" path="res://bg music/Lobby Music.wav" id="5_lobby_bgm"]
 [ext_resource type="Script" path="res://systems/audio/SceneAudio.gd" id="6_audio"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="7_game_settings"]
 
 [node name="AquariumLobby" type="Control" unique_id=905662787]
 layout_mode = 3
@@ -33,6 +34,19 @@ offset_right = 200.0
 offset_bottom = 87.0
 theme = ExtResource("3_theme")
 text = "Leave Aquarium"
+
+[node name="GameSettingsBtn" type="Button" parent="HUD"]
+custom_minimum_size = Vector2(160, 52)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 35.0
+offset_right = -40.0
+offset_bottom = 87.0
+grow_horizontal = 0
+theme = ExtResource("3_theme")
+text = "Settings"
 
 [node name="TopBar" type="VBoxContainer" parent="HUD" unique_id=1252225423]
 anchors_preset = 10
@@ -159,4 +173,7 @@ text = "Leave"
 layer = 10
 
 [node name="MatchSettingsDialog" parent="SettingsLayer" unique_id=456084407 instance=ExtResource("2_settings")]
+visible = false
+
+[node name="GameSettingsMenu" parent="SettingsLayer" instance=ExtResource("7_game_settings")]
 visible = false

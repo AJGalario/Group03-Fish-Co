@@ -248,6 +248,9 @@ func change_scene(target_path: String) -> void:
 	var tw = create_tween()
 	tw.tween_property(_root_control, "modulate:a", 1.0, 0.2)
 
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").start_loading_sfx()
+
 	# Start background threaded loading
 	var err = ResourceLoader.load_threaded_request(_target_path)
 	if err != OK:
@@ -309,6 +312,8 @@ func _process(delta: float) -> void:
 
 func _finish_loading() -> void:
 	_is_loading = false
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").stop_loading_sfx(0.25)
 	var tw = create_tween()
 	tw.tween_property(_root_control, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(func(): _set_visible(false))
