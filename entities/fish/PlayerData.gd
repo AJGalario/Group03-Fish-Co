@@ -15,9 +15,9 @@ enum BotDifficulty { EASY, MEDIUM, HARD }
 @export var is_bot: bool = false
 @export var bot_difficulty: BotDifficulty = BotDifficulty.MEDIUM
 
-# Input / Lobby Claiming (used by InputManager & LobbyFish)
-@export var control_scheme: String = ""
+# Input and claiming configuration
 @export var device_id: int = -1
+@export var control_scheme: String = "" # "WASD", "ARROWS", "GAMEPAD", "IJKL", "NUMPAD"
 @export var is_claimed: bool = false
 
 # Oxygen/energy mechanics

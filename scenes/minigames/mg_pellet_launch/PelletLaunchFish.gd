@@ -54,6 +54,7 @@ var bot_action_timer: float = 0.0
 var bot_dive_intent: bool = true
 
 const SKIN_ROW_OFFSETS: Array[int] = [0, 16, 32, 48]
+const SKIN_DIR_MULT: Array[float] = [1.0, 1.0, -1.0, 1.0]
 
 func _ready() -> void:
 	add_to_group("fish")
@@ -72,8 +73,9 @@ func _build_visuals() -> void:
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.hframes = 16
 	_sprite.vframes = 24
+	var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
 	_sprite.frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
-	_sprite.scale = Vector2(3.0, 3.0)
+	_sprite.scale = Vector2(-3.0 * dm, 3.0)
 	_sprite.modulate = player_color.lerp(Color.WHITE, 0.3)
 	add_child(_sprite)
 
@@ -202,9 +204,11 @@ func _on_surface_breached() -> void:
 func _on_water_reentry() -> void:
 	# Evaluate whether re-entry was a head-on dive or a belly flop
 	# Head-on dive requires pointing downward into the water
+	var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
+	var is_facing_right: bool = (_sprite.scale.x * dm < 0.0) if _sprite else true
 	var is_head_on = is_diving_stance or (
-		(_sprite.scale.x > 0 and _sprite.rotation >= 0.65) or
-		(_sprite.scale.x < 0 and _sprite.rotation <= -0.65)
+		(is_facing_right and _sprite.rotation >= 0.65) or
+		(not is_facing_right and _sprite.rotation <= -0.65)
 	)
 
 	is_diving_stance = false
@@ -423,22 +427,26 @@ func _animate_visuals(delta: float) -> void:
 	if not _sprite:
 		return
 
+	var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
+
 	# Face direction of horizontal motion
 	if abs(velocity.x) > 15.0:
-		_sprite.scale.x = 3.0 if velocity.x > 0.0 else -3.0
+		_sprite.scale.x = (-3.0 if velocity.x > 0.0 else 3.0) * dm
+
+	var is_facing_right: bool = (_sprite.scale.x * dm < 0.0)
 
 	# Pitch tilt in air
 	if is_airborne:
 		var target_angle: float = 0.0
 		if is_diving_stance:
 			# Nose pointed straight down into the water!
-			target_angle = 1.35 if _sprite.scale.x > 0 else -1.35
+			target_angle = 1.35 if is_facing_right else -1.35
 		elif velocity.y > 60.0:
 			# Falling flat / belly-first
-			target_angle = 0.15 if _sprite.scale.x > 0 else -0.15
+			target_angle = 0.15 if is_facing_right else -0.15
 		else:
 			# Arcing upward
-			var trajectory_angle = velocity.angle() if _sprite.scale.x > 0 else velocity.angle() + PI
+			var trajectory_angle = velocity.angle() if is_facing_right else velocity.angle() + PI
 			target_angle = clampf(trajectory_angle, -0.6, 0.6)
 
 		_sprite.rotation = lerp_angle(_sprite.rotation, target_angle, delta * 12.0)

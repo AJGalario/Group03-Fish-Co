@@ -94,7 +94,7 @@ func _on_time_changed(val: float) -> void:
 
 func _on_save_pressed() -> void:
 	if bg_option:
-		GameManager.match_config.background_theme = bg_option.selected as MatchConfig.BackgroundTheme
+		GameManager.match_config.background_theme = clampi(bg_option.selected, 0, MatchConfig.BackgroundTheme.size() - 1)
 	if time_slider:
 		GameManager.match_config.round_time = time_slider.value
 	GameManager.match_config.round_time_customized = true
@@ -120,7 +120,7 @@ func _on_save_pressed() -> void:
 	if bot_count_option:
 		GameManager.match_config.bot_count = bot_count_option.selected
 	if bot_diff_option:
-		GameManager.match_config.bot_difficulty = bot_diff_option.selected as PlayerData.BotDifficulty
+		GameManager.match_config.bot_difficulty = clampi(bot_diff_option.selected, 0, PlayerData.BotDifficulty.size() - 1)
 	
 	visible = false
 	config_saved.emit()

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dpmttb2uklcjb"
+path="res://.godot/imported/Menu.wav-41810eedff895935e8c1ba95df20ad6d.sample"
+
+[deps]
+
+source_file="res://bg music/Menu.wav"
+dest_files=["res://.godot/imported/Menu.wav-41810eedff895935e8c1ba95df20ad6d.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

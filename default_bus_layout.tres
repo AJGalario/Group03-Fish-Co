@@ -1,0 +1,40 @@
+[gd_resource type="AudioBusLayout" format=3 uid="uid://c6qabusk2v8"]
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_music"]
+resource_name = "UnderwaterFilter"
+cutoff_hz = 1400.0
+
+[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_music"]
+resource_name = "AquariumReverb"
+room_size = 0.3
+wet = 0.2
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_sfx"]
+resource_name = "UnderwaterSFXFilter"
+cutoff_hz = 2200.0
+
+[resource]
+bus/1/name = &"Music"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = 0.0
+bus/1/send = &"Master"
+bus/1/effect/0/effect = SubResource("AudioEffectLowPassFilter_music")
+bus/1/effect/0/enabled = false
+bus/1/effect/1/effect = SubResource("AudioEffectReverb_music")
+bus/1/effect/1/enabled = false
+bus/2/name = &"SFX"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = 0.0
+bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("AudioEffectLowPassFilter_sfx")
+bus/2/effect/0/enabled = false
+bus/3/name = &"Ambience"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = -4.0
+bus/3/send = &"Master"

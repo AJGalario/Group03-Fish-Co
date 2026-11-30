@@ -22,11 +22,12 @@ var _sprite: Sprite2D
 var _name_label: Label
 
 const SKIN_ROW_OFFSETS: Array[int] = [0, 16, 32, 48]
+const SKIN_DIR_MULT: Array[float] = [1.0, 1.0, -1.0, 1.0]
 
 func _ready() -> void:
 	add_to_group("fish")
-	collision_layer = 2
-	collision_mask = 7
+	collision_layer = 2  # Layer 2: Fish / Player
+	collision_mask = 5   # Collides with Layer 1 (Walls/Gates) & Layer 3 (PushPearl)
 
 	_input_prefix = "p%d_" % (player_id + 1)
 	_build_visuals()
@@ -45,8 +46,9 @@ func _build_visuals() -> void:
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.hframes = 16
 	_sprite.vframes = 24
+	var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
 	_sprite.frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
-	_sprite.scale = Vector2(2.8, 2.8)
+	_sprite.scale = Vector2(2.8 * dm, 2.8)
 	_sprite.modulate = player_color.lerp(Color.WHITE, 0.35)
 	add_child(_sprite)
 
@@ -61,8 +63,28 @@ func _build_visuals() -> void:
 	_name_label.add_theme_color_override("font_color", player_color.lerp(Color.WHITE, 0.65))
 	add_child(_name_label)
 
+var is_stunned: bool = false
+var _stun_timer: float = 0.0
+
+func stun(duration: float = 1.0, knockback: Vector2 = Vector2.ZERO) -> void:
+	if is_stunned:
+		return
+	is_stunned = true
+	_stun_timer = duration
+	if knockback != Vector2.ZERO:
+		velocity = knockback
+	if _sprite:
+		var tw := create_tween()
+		tw.tween_property(_sprite, "modulate", Color(1.0, 0.35, 0.35, 0.8), 0.1)
+		tw.tween_property(_sprite, "modulate", player_color.lerp(Color.WHITE, 0.35), duration - 0.1)
+
 func _physics_process(delta: float) -> void:
-	if is_bot:
+	if is_stunned:
+		_stun_timer -= delta
+		velocity = velocity.lerp(Vector2.ZERO, 5.0 * delta)
+		if _stun_timer <= 0.0:
+			is_stunned = false
+	elif is_bot:
 		_process_bot(delta)
 	else:
 		_process_human(delta)
@@ -96,10 +118,11 @@ func _animate_swim() -> void:
 		return
 
 	# Flip sprite according to horizontal movement
+	var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
 	if velocity.x > 15.0:
-		_sprite.scale.x = 2.8
+		_sprite.scale.x = -2.8 * dm
 	elif velocity.x < -15.0:
-		_sprite.scale.x = -2.8
+		_sprite.scale.x = 2.8 * dm
 
 	var base_frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
 	if velocity.length_squared() > 400.0:

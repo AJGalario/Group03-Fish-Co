@@ -228,6 +228,8 @@ func _run_ceremony() -> void:
 	# 4. Celebration! Confetti + Official Adoption Certificate reveal
 	ceremony.tween_callback(func():
 		stage_label.text = "CONGRATULATIONS %s! GOING HOME TO A LUXURY FISH PALACE!" % winner_names.to_upper()
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").play_adoption_victory()
 		_spawn_confetti()
 		var cert_tw: Tween = create_tween()
 		cert_tw.tween_property(cert_panel, "modulate:a", 1.0, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -258,7 +260,15 @@ func _spawn_confetti() -> void:
 		tw.chain().tween_callback(c.queue_free)
 
 func _on_menu_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/main_menu/MainMenu.tscn")
+	GameManager.current_state = GameManager.GameState.MAIN_MENU
+	if SceneLoader:
+		SceneLoader.change_scene("res://scenes/main_menu/MainMenu.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/main_menu/MainMenu.tscn")
 
 func _on_aquarium_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/aquarium_lobby/AquariumLobby.tscn")
+	GameManager.current_state = GameManager.GameState.LOBBY_AQUARIUM
+	if SceneLoader:
+		SceneLoader.change_scene("res://scenes/aquarium_lobby/AquariumLobby.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/aquarium_lobby/AquariumLobby.tscn")

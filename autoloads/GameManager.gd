@@ -43,10 +43,8 @@ var all_vs_minigames: Array[String] = [
 	"res://scenes/minigames/mg_pellet_launch/PelletLaunch.tscn"
 ]
 
-# Co-op Minigame catalog
-var coop_minigames: Array[String] = [
-	"res://scenes/minigames/mg_pico_leak/PicoLeak.tscn"
-]
+# Co-op uses CoopLevelSelect → Level scenes directly (not this queue)
+var coop_minigames: Array[String] = []
 
 # Randomized queue: no minigame repeats until the pool has been exhausted
 var _shuffled_queue: Array[String] = []
@@ -180,17 +178,19 @@ func next_round() -> void:
 	current_round += 1
 	previous_minigame_scene = chosen_scene
 
-	# 5. Load the minigame, checking for a failed load so the session
-	#    can never get silently stuck on a broken scene.
-	var load_error: int = get_tree().change_scene_to_file(chosen_scene)
-	if load_error != OK:
-		push_error("GameManager: failed to load minigame scene '" + chosen_scene + "' (error " + str(load_error) + ") - returning to lobby")
-		# A failed load does not count as a played round
-		current_round -= 1
-		previous_minigame_scene = ""
-		current_state = GameState.LOBBY_AQUARIUM
-		get_tree().change_scene_to_file("res://scenes/aquarium_lobby/AquariumLobby.tscn")
-		return
+	# 5. Load the minigame with animated loading screen & trivia
+	if SceneLoader:
+		SceneLoader.change_scene(chosen_scene)
+	else:
+		var load_error: int = get_tree().change_scene_to_file(chosen_scene)
+		if load_error != OK:
+			push_error("GameManager: failed to load minigame scene '" + chosen_scene + "' (error " + str(load_error) + ") - returning to lobby")
+			# A failed load does not count as a played round
+			current_round -= 1
+			previous_minigame_scene = ""
+			current_state = GameState.LOBBY_AQUARIUM
+			get_tree().change_scene_to_file("res://scenes/aquarium_lobby/AquariumLobby.tscn")
+			return
 
 	current_state = GameState.MINIGAME
 
@@ -227,11 +227,17 @@ func complete_minigame(ranked_player_ids: Array, tie: bool = false) -> void:
 				pd.total_score += pts
 				last_round_points[pid] = pts
 
-	get_tree().change_scene_to_file("res://scenes/ui/RoundResults.tscn")
+	if SceneLoader:
+		SceneLoader.change_scene("res://scenes/ui/RoundResults.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/ui/RoundResults.tscn")
 
 func show_podium() -> void:
 	current_state = GameState.PODIUM
-	get_tree().change_scene_to_file("res://scenes/ui/Podium.tscn")
+	if SceneLoader:
+		SceneLoader.change_scene("res://scenes/ui/Podium.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/ui/Podium.tscn")
 
 func get_player_data(player_id: int) -> PlayerData:
 	for p in players:

@@ -25,12 +25,24 @@ var _clear_dialog: CanvasLayer
 @onready var exit_zone: ExitZone = get_node_or_null("ExitZone")
 
 func _ready() -> void:
+	_purge_lobby_leftovers()
 	_build_coop_ambience()
 	_setup_hud()
 	_spawn_coop_players()
 
 	if exit_zone:
+		exit_zone.required_players = maxi(2, GameManager.players.size())
 		exit_zone.all_escaped.connect(_on_level_cleared)
+
+## Remove any LobbyFish or old lobby UI nodes that may have leaked into this scene.
+func _purge_lobby_leftovers() -> void:
+	# Kill any LobbyFish that slipped through scene transition
+	for node in get_tree().get_nodes_in_group("lobby_fish"):
+		node.queue_free()
+	# Also remove nodes whose script class is LobbyFish (may not be in group)
+	for node in get_tree().get_root().get_children():
+		if node.get_script() and node.get_script().get_global_name() == "LobbyFish":
+			node.queue_free()
 
 func _build_coop_ambience() -> void:
 	# If designer placed their own Background node, respect it and do not override
@@ -76,6 +88,9 @@ func _setup_hud() -> void:
 	coop_hud.levels_requested.connect(_on_exit_pressed)
 
 func _spawn_coop_players() -> void:
+	if GameManager.players.is_empty():
+		GameManager.setup_local_players(2)
+
 	var spawn_parent = get_node_or_null("SpawnPoints")
 	var spawns: Array[Vector2] = []
 
@@ -111,6 +126,9 @@ func _on_level_cleared() -> void:
 	if _is_cleared:
 		return
 	_is_cleared = true
+
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").play_victory()
 
 	# Unlock next level in progression
 	var next_lvl: int = level_number + 1
@@ -163,7 +181,7 @@ func _show_clear_overlay() -> void:
 	panel.add_child(vbox)
 
 	var star_lbl = Label.new()
-	star_lbl.text = "â˜… â˜… â˜…"
+	star_lbl.text = "FishTastic Performance!"
 	star_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	star_lbl.add_theme_font_size_override("font_size", 34)
 	star_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.3))
@@ -195,7 +213,7 @@ func _show_clear_overlay() -> void:
 	btn_row.add_child(menu_btn)
 
 	var next_btn = Button.new()
-	next_btn.text = "Next Level â–¶"
+	next_btn.text = "Next Level"
 	next_btn.custom_minimum_size = Vector2(180, 52)
 	next_btn.pressed.connect(_on_next_level_pressed)
 	btn_row.add_child(next_btn)

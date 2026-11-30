@@ -33,6 +33,7 @@ var player_ready: Dictionary = {}       # player_id -> bool
 var ready_debounce: Dictionary = {}     # player_id -> float
 var ready_confirm_timer: float = 0.0
 var countdown_timer: float = 0.0
+var _last_countdown_int: int = -1
 
 const READY_CONFIRM_TIME: float = 1.0
 const READY_DEBOUNCE_TIME: float = 0.25
@@ -206,7 +207,12 @@ func _process(delta: float) -> void:
 			countdown_timer -= delta
 			# Clamp timer to prevent going negative before we check
 			countdown_timer = max(0.0, countdown_timer)
-			instructions_label.text = "READY...\n\n%d" % (int(countdown_timer) + 1)
+			var current_int = int(countdown_timer) + 1
+			if current_int != _last_countdown_int and countdown_timer > 0.0:
+				_last_countdown_int = current_int
+				if has_node("/root/AudioManager"):
+					get_node("/root/AudioManager").play_countdown(false)
+			instructions_label.text = "READY...\n\n%d" % current_int
 			instructions_label.add_theme_font_size_override("font_size", 96)
 
 		# CRITICAL: Fish physics and gameplay remain DISABLED during countdown
@@ -217,6 +223,8 @@ func _process(delta: float) -> void:
 		if countdown_timer <= 0.0:
 			# Countdown complete - transition to PLAYING
 			intro_state = 3
+			if has_node("/root/AudioManager"):
+				get_node("/root/AudioManager").play_countdown(true)
 			if intro_overlay:
 				intro_overlay.visible = false
 			if instructions_label:
@@ -454,6 +462,9 @@ func finish_minigame() -> void:
 	if not is_active:
 		return
 	is_active = false
+
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").play_victory()
 
 	var final_rank: Array = []
 	for pid in surviving_player_ids:
