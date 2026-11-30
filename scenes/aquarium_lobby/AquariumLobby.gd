@@ -14,6 +14,11 @@ const LobbyFishScript := preload("res://scenes/aquarium_lobby/LobbyFish.gd")
 @onready var vs_btn: Button = $HUD/BottomBar/VsBtn
 @onready var coop_btn: Button = $HUD/BottomBar/CoopBtn
 @onready var settings_btn: Button = $HUD/BottomBar/SettingsBtn
+@onready var back_btn: Button = $HUD/BackBtn
+@onready var leave_dialog: CanvasLayer = $LeaveDialogLayer
+@onready var stay_btn: Button = $LeaveDialogLayer/DialogBox/VBox/Buttons/StayBtn
+@onready var leave_btn: Button = $LeaveDialogLayer/DialogBox/VBox/Buttons/LeaveBtn
+@onready var leaderboard: LobbyLeaderboard = $HUD/LobbyLeaderboard
 
 var humans_btn: Button = null
 
@@ -24,6 +29,13 @@ func _ready() -> void:
 	if settings_modal:
 		settings_modal.config_saved.connect(_on_config_saved)
 		settings_modal.visible = false
+
+	if back_btn and leave_dialog:
+		back_btn.pressed.connect(func(): leave_dialog.visible = true)
+	if stay_btn and leave_dialog:
+		stay_btn.pressed.connect(func(): leave_dialog.visible = false)
+	if leave_btn:
+		leave_btn.pressed.connect(_on_leave_to_menu)
 
 	_add_human_count_button()
 
@@ -95,6 +107,14 @@ func _refresh_lobby_ui() -> void:
 			MatchConfig.THEME_NAMES.get(GameManager.match_config.background_theme, "Ocean"),
 			int(GameManager.match_config.round_time)
 		]
+	if leaderboard:
+		leaderboard.refresh_leaderboard()
+
+func _on_leave_to_menu() -> void:
+	if SceneLoader:
+		SceneLoader.change_scene("res://scenes/main_menu/MainMenu.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/main_menu/MainMenu.tscn")
 
 func _on_humans_btn_pressed() -> void:
 	var next_humans: int = (GameManager.human_player_count % 4) + 1

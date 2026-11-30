@@ -64,6 +64,7 @@ func _apply_collision_scale(new_scale: float) -> void:
 
 # Sprite Sheet Frame offsets for different fish species/slots
 const SKIN_ROW_OFFSETS: Array[int] = [0, 16, 32, 48]
+const SKIN_DIR_MULT: Array[float] = [1.0, 1.0, -1.0, 1.0]
 
 func _ready() -> void:
 	input_prefix = "p%d_" % (player_id + 1)
@@ -90,6 +91,8 @@ func _apply_styling() -> void:
 		var row_start = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
 		fish_sprite.frame = row_start
 		fish_sprite.modulate = col.lerp(Color.WHITE, 0.45)
+		var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
+		$Visuals.scale.x = body_scale * dm
 		
 	if player_name_label:
 		var pd = GameManager.get_player_data(player_id)
@@ -164,7 +167,8 @@ func _process_input_and_movement(delta: float) -> void:
 	
 	# Visual orientation & swimming animation
 	if move_x != 0.0:
-		$Visuals.scale.x = (-1.0 if move_x > 0 else 1.0) * body_scale
+		var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
+		$Visuals.scale.x = (-1.0 if move_x > 0 else 1.0) * body_scale * dm
 		if fish_sprite:
 			var base_frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
 			var anim_frame = int(Time.get_ticks_msec() / 150) % 4
@@ -184,7 +188,8 @@ func _process_zero_gravity_swim(delta: float) -> void:
 	
 	# Visual orientation & swimming animation
 	if move_x != 0.0:
-		$Visuals.scale.x = (-1.0 if move_x > 0 else 1.0) * body_scale
+		var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
+		$Visuals.scale.x = (-1.0 if move_x > 0 else 1.0) * body_scale * dm
 	if dir.length() > 0.1:
 		if fish_sprite:
 			var base_frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
@@ -204,7 +209,8 @@ func _process_bot_ai(delta: float) -> void:
 		velocity = lerp(velocity, Vector2(bot_target_x, bot_target_y) * base_speed * speed_mult, 0.15)
 		
 		if velocity.x != 0.0:
-			$Visuals.scale.x = (-1.0 if velocity.x > 0 else 1.0) * body_scale
+			var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
+			$Visuals.scale.x = (-1.0 if velocity.x > 0 else 1.0) * body_scale * dm
 		return
 
 	velocity.y = minf(velocity.y + custom_gravity * delta, max_fall_speed)
@@ -236,7 +242,8 @@ func _process_bot_ai(delta: float) -> void:
 	velocity.x = lerp(velocity.x, bot_target_x * base_speed * speed_multiplier, 0.2)
 	
 	if velocity.x != 0.0:
-		$Visuals.scale.x = (-1.0 if velocity.x > 0 else 1.0) * body_scale
+		var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
+		$Visuals.scale.x = (-1.0 if velocity.x > 0 else 1.0) * body_scale * dm
 		if fish_sprite:
 			var base_frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
 			var anim_frame = int(Time.get_ticks_msec() / 150) % 4
@@ -244,6 +251,8 @@ func _process_bot_ai(delta: float) -> void:
 
 func perform_tail_slap() -> void:
 	slap_cooldown = 0.8
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").play_slap()
 	if slap_hitbox:
 		slap_hitbox.monitoring = true
 		var sign_x: float = 1.0 if $Visuals.scale.x >= 0.0 else -1.0

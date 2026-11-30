@@ -127,6 +127,9 @@ func _on_level_cleared() -> void:
 		return
 	_is_cleared = true
 
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").play_victory()
+
 	# Unlock next level in progression
 	var next_lvl: int = level_number + 1
 	GameManager.coop_highest_unlocked_level = maxi(GameManager.coop_highest_unlocked_level, next_lvl)

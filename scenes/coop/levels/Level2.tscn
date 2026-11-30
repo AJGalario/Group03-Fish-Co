@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/coop/elements/ClamSocket.tscn" id="5_socket"]
 [ext_resource type="PackedScene" path="res://scenes/coop/elements/ExitZone.tscn" id="6_exit"]
 [ext_resource type="PackedScene" uid="uid://coophud001" path="res://scenes/coop/CoopHUD.tscn" id="7_hud"]
+[ext_resource type="AudioStream" path="res://bg music/puzzles.wav" id="8_bgm"]
+[ext_resource type="Script" path="res://systems/audio/SceneAudio.gd" id="9_audio"]
 
 [sub_resource type="RectangleShape2D" id="wall_top"]
 size = Vector2(1800, 50)
@@ -49,6 +51,12 @@ offset_left = 36.0
 offset_top = 16.0
 offset_right = -36.0
 offset_bottom = 76.0
+
+[node name="SceneAudio" type="Node" parent="."]
+script = ExtResource("9_audio")
+bgm_stream = ExtResource("8_bgm")
+enable_underwater_filter = true
+lowpass_cutoff_hz = 1800.0
 
 [node name="SpawnPoints" type="Node2D" parent="." unique_id=1702810615]
 

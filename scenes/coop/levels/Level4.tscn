@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" uid="uid://coophud001" path="res://scenes/coop/CoopHUD.tscn" id="7_hud"]
 [ext_resource type="PackedScene" path="res://scenes/coop/elements/SquidEnemy.tscn" id="8_squid"]
 [ext_resource type="PackedScene" path="res://scenes/coop/elements/OctopusEnemy.tscn" id="9_octo"]
+[ext_resource type="AudioStream" path="res://bg music/puzzles.wav" id="10_bgm"]
+[ext_resource type="Script" path="res://systems/audio/SceneAudio.gd" id="11_audio"]
 
 [sub_resource type="RectangleShape2D" id="wall_top"]
 size = Vector2(1800, 50)
@@ -50,6 +52,12 @@ level_instruction = "Synchronize buttons simultaneously, then push the pearl to 
 layer = 50
 
 [node name="CoopHUD" parent="HUD" unique_id=1100875793 instance=ExtResource("7_hud")]
+
+[node name="SceneAudio" type="Node" parent="."]
+script = ExtResource("11_audio")
+bgm_stream = ExtResource("10_bgm")
+enable_underwater_filter = true
+lowpass_cutoff_hz = 1800.0
 
 [node name="SpawnPoints" type="Node2D" parent="." unique_id=2132568145]
 

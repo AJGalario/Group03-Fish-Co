@@ -59,10 +59,14 @@ func _check_state() -> void:
 	if should_be_active and not is_pressed:
 		is_pressed = true
 		_animate_press(true)
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").play_bubble_pop(2.0)
 		activated.emit()
 	elif not should_be_active and is_pressed and not is_toggle:
 		is_pressed = false
 		_animate_press(false)
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").play_bubble_pop(-2.0)
 		deactivated.emit()
 
 	_update_visual_state()

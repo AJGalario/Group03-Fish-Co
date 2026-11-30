@@ -154,5 +154,9 @@ func _update_label_text(seconds_left: int) -> void:
 		return
 	if seconds_left > 0:
 		coordinate_label.text = "%s\n%d" % [prompt_message, seconds_left]
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").play_countdown(false)
 	else:
 		coordinate_label.text = "GATE CLOSING!"
+		if has_node("/root/AudioManager"):
+			get_node("/root/AudioManager").play_countdown(true)

@@ -37,6 +37,7 @@ var _badge_label  : Label
 var _bg_rect      : ColorRect
 
 const SKIN_ROW_OFFSETS : Array[int] = [0, 16, 32, 48]
+const SKIN_DIR_MULT    : Array[float] = [1.0, 1.0, -1.0, 1.0]
 
 func _ready() -> void:
 	_input_prefix = "p%d_" % (player_id + 1)
@@ -59,8 +60,9 @@ func _build_visuals() -> void:
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.hframes        = 16
 	_sprite.vframes        = 24
+	var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
 	_sprite.frame          = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
-	_sprite.scale          = Vector2(2.8, 2.8)
+	_sprite.scale          = Vector2(2.8 * dm, 2.8)
 	_sprite.modulate       = player_color.lerp(Color.WHITE, 0.35)
 	add_child(_sprite)
 
@@ -145,7 +147,8 @@ func _process_human(delta: float) -> void:
 			_on_player_claimed()
 
 	if move_x != 0.0 and _sprite:
-		_sprite.scale.x = -2.8 if move_x > 0.0 else 2.8
+		var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
+		_sprite.scale.x = (-2.8 if move_x > 0.0 else 2.8) * dm
 
 func _on_player_claimed() -> void:
 	var scheme_name = "WASD"
@@ -176,7 +179,8 @@ func _process_bot(delta: float) -> void:
 	velocity = lerp(velocity, dir * BOT_SPEED, 0.08)
 
 	if dir.x != 0.0 and _sprite:
-		_sprite.scale.x = -2.8 if dir.x > 0.0 else 2.8
+		var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
+		_sprite.scale.x = (-2.8 if dir.x > 0.0 else 2.8) * dm
 
 func _pick_bot_target() -> void:
 	var half_w : float = 220.0

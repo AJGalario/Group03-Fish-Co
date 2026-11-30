@@ -22,6 +22,7 @@ var _sprite: Sprite2D
 var _name_label: Label
 
 const SKIN_ROW_OFFSETS: Array[int] = [0, 16, 32, 48]
+const SKIN_DIR_MULT: Array[float] = [1.0, 1.0, -1.0, 1.0]
 
 func _ready() -> void:
 	add_to_group("fish")
@@ -45,8 +46,9 @@ func _build_visuals() -> void:
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.hframes = 16
 	_sprite.vframes = 24
+	var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
 	_sprite.frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
-	_sprite.scale = Vector2(2.8, 2.8)
+	_sprite.scale = Vector2(2.8 * dm, 2.8)
 	_sprite.modulate = player_color.lerp(Color.WHITE, 0.35)
 	add_child(_sprite)
 
@@ -116,10 +118,11 @@ func _animate_swim() -> void:
 		return
 
 	# Flip sprite according to horizontal movement
+	var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
 	if velocity.x > 15.0:
-		_sprite.scale.x = 2.8
+		_sprite.scale.x = -2.8 * dm
 	elif velocity.x < -15.0:
-		_sprite.scale.x = -2.8
+		_sprite.scale.x = 2.8 * dm
 
 	var base_frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
 	if velocity.length_squared() > 400.0:

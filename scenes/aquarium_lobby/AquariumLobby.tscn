@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://bnlfotblyetl8" path="res://scenes/aquarium_lobby/AquariumLobby.gd" id="1_lobby"]
 [ext_resource type="PackedScene" uid="uid://dmcfgmodal123" path="res://scenes/aquarium_lobby/MatchSettingsDialog.tscn" id="2_settings"]
 [ext_resource type="Theme" uid="uid://dsn3b1ay21xmr" path="res://ui/theme/FishCoTheme.tres" id="3_theme"]
+[ext_resource type="PackedScene" path="res://scenes/aquarium_lobby/LobbyLeaderboard.tscn" id="4_leaderboard"]
+[ext_resource type="AudioStream" path="res://bg music/Lobby Music.wav" id="5_lobby_bgm"]
+[ext_resource type="Script" path="res://systems/audio/SceneAudio.gd" id="6_audio"]
 
 [node name="AquariumLobby" type="Control" unique_id=905662787]
 layout_mode = 3
@@ -13,6 +16,10 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("3_theme")
 script = ExtResource("1_lobby")
+
+[node name="SceneAudio" type="Node" parent="."]
+script = ExtResource("6_audio")
+bgm_stream = ExtResource("5_lobby_bgm")
 
 [node name="FishContainer" type="Node2D" parent="." unique_id=718744732]
 
@@ -85,6 +92,8 @@ text = "PLAY VS MODE"
 custom_minimum_size = Vector2(250, 64)
 layout_mode = 2
 text = "Play Co-Op Mode"
+
+[node name="LobbyLeaderboard" parent="HUD" instance=ExtResource("4_leaderboard")]
 
 [node name="LeaveDialogLayer" type="CanvasLayer" parent="." unique_id=1123616527]
 layer = 20
