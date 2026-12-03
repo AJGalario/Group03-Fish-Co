@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/CreditsOverlay.gd" id="1_credits"]
+[ext_resource type="Theme" path="res://ui/theme/FishCoTheme.tres" id="2_theme"]
+
+[node name="CreditsOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_credits")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.08, 0.16, 0.94)
+
+[node name="BubblesLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ClipArea" type="Control" parent="."]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ScrollBox" type="VBoxContainer" parent="ClipArea"]
+custom_minimum_size = Vector2(1100, 0)
+layout_mode = 0
+offset_left = 410.0
+offset_top = 1080.0
+offset_right = 1510.0
+offset_bottom = 2250.0
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="GameTitle" type="Label" parent="ClipArea/ScrollBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.352941, 0.85098, 0.941176, 1)
+theme_override_font_sizes/font_size = 76
+text = "FISH CO."
+horizontal_alignment = 1
+
+[node name="GameSubtitle" type="Label" parent="ClipArea/ScrollBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.819608, 0.4, 1)
+theme_override_font_sizes/font_size = 32
+text = "THE ADOPTION FRENZY"
+horizontal_alignment = 1
+
+[node name="Spacer1" type="Control" parent="ClipArea/ScrollBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="CreatedHeader" type="Label" parent="ClipArea/ScrollBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.352941, 0.85098, 0.941176, 1)
+theme_override_font_sizes/font_size = 28
+text = "CREATED BY"
+horizontal_alignment = 1
+
+[node name="TeamName" type="Label" parent="ClipArea/ScrollBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 54
+text = "3G1K"
+horizontal_alignment = 1
+
+[node name="TeamExpanded" type="Label" parent="ClipArea/ScrollBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.819608, 0.4, 1)
+theme_override_font_sizes/font_size = 34
+text = "3 Guys and 1 Keyboard"
+horizontal_alignment = 1
+
+[node name="Spacer2" type="Control" parent="ClipArea/ScrollBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="ArtHeader" type="Label" parent="ClipArea/ScrollBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.352941, 0.85098, 0.941176, 1)
+theme_override_font_sizes/font_size = 28
+text = "DESIGN & BACKGROUNDS"
+horizontal_alignment = 1
+
+[node name="AiNote" type="Label" parent="ClipArea/ScrollBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "A little side note: the design and backgrounds of the game are AI-generated, as none of the team are artists — we just had a vision we wanted to bring to life."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer3" type="Control" parent="ClipArea/ScrollBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="SpritesHeader" type="Label" parent="ClipArea/ScrollBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.352941, 0.85098, 0.941176, 1)
+theme_override_font_sizes/font_size = 28
+text = "SPRITES & PIXEL ART"
+horizontal_alignment = 1
+
+[node name="SpritesNote" type="Label" parent="ClipArea/ScrollBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.96, 0.68, 1)
+theme_override_font_sizes/font_size = 26
+text = "The sprites ARE NOT AI-generated!
+All fish, sea creatures, and item sprites were created by talented artists from itch.io and other community sites."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer4" type="Control" parent="ClipArea/ScrollBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+
+[node name="Thanks" type="Label" parent="ClipArea/ScrollBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.819608, 0.4, 1)
+theme_override_font_sizes/font_size = 34
+text = "Thank you for playing Fish Co.!"
+horizontal_alignment = 1
+
+[node name="SkipHint" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -54.0
+offset_right = -32.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.75, 0.92, 1, 0.9)
+theme_override_font_sizes/font_size = 20
+text = "Press ESC to skip"
+horizontal_alignment = 2

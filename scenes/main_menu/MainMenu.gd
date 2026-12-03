@@ -8,6 +8,7 @@ const BUBBLE_TEXTURE := preload("res://assets/generated/ui_bubble.png")
 const SHOP_EXTERIOR := preload("res://assets/generated/pet_shop_exterior.png")
 const FISH_SHEET := preload("res://entities/fish/Fish_Sprite_Sheet_16.png")
 const SETTINGS_SCENE := preload("res://scenes/ui/SettingsMenu.tscn")
+const CREDITS_SCENE := preload("res://scenes/ui/CreditsOverlay.tscn")
 
 # Center of the glowing display aquarium window inside pet_shop_exterior.png (1920x1080)
 const WINDOW_CENTER := Vector2(1130.0, 585.0)
@@ -19,6 +20,7 @@ var _menu_panel: PanelContainer
 var _footer_lbl: Label
 var _flash_rect: ColorRect
 var _settings_menu: Control = null
+var _credits_overlay: Control = null
 var _window_fishes: Array[Dictionary] = []
 var _is_entering: bool = false
 
@@ -150,6 +152,12 @@ func _build_buttons() -> void:
 	settings_btn.pressed.connect(_on_settings_pressed)
 	menu_box.add_child(settings_btn)
 
+	var credits_btn: Button = Button.new()
+	credits_btn.text = "Credits"
+	credits_btn.custom_minimum_size = Vector2(360, 56)
+	credits_btn.pressed.connect(_on_credits_pressed)
+	menu_box.add_child(credits_btn)
+
 	var quit_btn: Button = Button.new()
 	quit_btn.text = "Quit"
 	quit_btn.custom_minimum_size = Vector2(360, 56)
@@ -181,6 +189,11 @@ func _build_buttons() -> void:
 		_settings_menu.visible = false
 		add_child(_settings_menu)
 
+	if CREDITS_SCENE:
+		_credits_overlay = CREDITS_SCENE.instantiate()
+		_credits_overlay.visible = false
+		add_child(_credits_overlay)
+
 func _play_opening_establishing_shot() -> void:
 	# Smoothly glide in from outside the pet shop to frame the storefront
 	_shop_stage.scale = Vector2(0.88, 0.88)
@@ -209,6 +222,12 @@ func _on_settings_pressed() -> void:
 		return
 	if _settings_menu and _settings_menu.has_method("open_settings"):
 		_settings_menu.open_settings()
+
+func _on_credits_pressed() -> void:
+	if _is_entering:
+		return
+	if _credits_overlay and _credits_overlay.has_method("start_credits"):
+		_credits_overlay.start_credits()
 
 func _zoom_into_aquarium(target_scene: String) -> void:
 	# Fade UI chrome and zoom camera straight through the storefront aquarium window, fading smoothly to black

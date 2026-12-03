@@ -1,0 +1,62 @@
+extends Control
+
+signal credits_finished
+
+const BUBBLE_TEXTURE := preload("res://assets/generated/ui_bubble.png")
+
+@export var scroll_speed: float = 95.0
+
+@onready var scroll_box: VBoxContainer = $ClipArea/ScrollBox
+@onready var skip_hint: Label = $SkipHint
+@onready var bubbles_layer: Control = $BubblesLayer
+
+var _is_rolling: bool = false
+var _end_y: float = -1200.0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if bubbles_layer and BUBBLE_TEXTURE:
+		UIHelpers.spawn_bubbles(bubbles_layer, BUBBLE_TEXTURE, 14, Vector2(1920, 1080))
+	if skip_hint:
+		var tw := create_tween().set_loops()
+		tw.tween_property(skip_hint, "modulate:a", 0.35, 0.9).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(skip_hint, "modulate:a", 0.95, 0.9).set_trans(Tween.TRANS_SINE)
+
+func start_credits() -> void:
+	visible = true
+	modulate.a = 0.0
+	var fade_in := create_tween()
+	fade_in.tween_property(self, "modulate:a", 1.0, 0.35)
+
+	if scroll_box:
+		scroll_box.position.y = 1080.0
+		await get_tree().process_frame
+		var content_h: float = maxf(scroll_box.size.y, 1100.0)
+		_end_y = -content_h - 60.0
+	_is_rolling = true
+
+func _process(delta: float) -> void:
+	if not visible or not _is_rolling or not scroll_box:
+		return
+	scroll_box.position.y -= scroll_speed * delta
+	if scroll_box.position.y <= _end_y:
+		close_credits()
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kc: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+		if kc == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			close_credits()
+
+func close_credits() -> void:
+	if not visible:
+		return
+	_is_rolling = false
+	var fade_out := create_tween()
+	fade_out.tween_property(self, "modulate:a", 0.0, 0.25)
+	fade_out.tween_callback(func():
+		visible = false
+		credits_finished.emit())
