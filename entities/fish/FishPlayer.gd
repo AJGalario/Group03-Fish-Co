@@ -64,7 +64,7 @@ func _apply_collision_scale(new_scale: float) -> void:
 
 # Sprite Sheet Frame offsets for different fish species/slots
 const SKIN_ROW_OFFSETS: Array[int] = [0, 16, 32, 48]
-const SKIN_DIR_MULT: Array[float] = [1.0, 1.0, -1.0, 1.0]
+const SKIN_DIR_MULT: Array[float] = [1.0, 1.0, 1.0, 1.0]  # all swim rows face the same way (P3 used to be flipped to hide a sideways sprite row)
 
 func _ready() -> void:
 	input_prefix = "p%d_" % (player_id + 1)
@@ -83,14 +83,19 @@ func _ready() -> void:
 		slap_hitbox.body_entered.connect(_on_slap_hitbox_entered)
 		slap_hitbox.monitoring = false
 
+## First swim frame of this player's chosen colour (see PlayerData.skin_base_frame).
+func _skin_base() -> int:
+	var pd: PlayerData = GameManager.get_player_data(player_id)
+	return pd.get_skin_frame() if pd else PlayerData.skin_base_frame(PlayerData.DEFAULT_SKINS[player_id % PlayerData.DEFAULT_SKINS.size()])
+
 func _apply_styling() -> void:
 	var colors = PlayerData.PLAYER_COLORS
 	var col = colors[player_id % colors.size()]
 	
 	if fish_sprite:
-		var row_start = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
+		var row_start = _skin_base()
 		fish_sprite.frame = row_start
-		fish_sprite.modulate = col.lerp(Color.WHITE, 0.45)
+		fish_sprite.modulate = Color.WHITE  # colour comes from the skin row itself
 		var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
 		$Visuals.scale.x = body_scale * dm
 		
@@ -170,7 +175,7 @@ func _process_input_and_movement(delta: float) -> void:
 		var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
 		$Visuals.scale.x = (-1.0 if move_x > 0 else 1.0) * body_scale * dm
 		if fish_sprite:
-			var base_frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
+			var base_frame = _skin_base()
 			var anim_frame = int(Time.get_ticks_msec() / 150) % 4
 			fish_sprite.frame = base_frame + anim_frame
 
@@ -192,7 +197,7 @@ func _process_zero_gravity_swim(delta: float) -> void:
 		$Visuals.scale.x = (-1.0 if move_x > 0 else 1.0) * body_scale * dm
 	if dir.length() > 0.1:
 		if fish_sprite:
-			var base_frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
+			var base_frame = _skin_base()
 			var anim_frame = int(Time.get_ticks_msec() / 140) % 4
 			fish_sprite.frame = base_frame + anim_frame
 
@@ -245,7 +250,7 @@ func _process_bot_ai(delta: float) -> void:
 		var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
 		$Visuals.scale.x = (-1.0 if velocity.x > 0 else 1.0) * body_scale * dm
 		if fish_sprite:
-			var base_frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
+			var base_frame = _skin_base()
 			var anim_frame = int(Time.get_ticks_msec() / 150) % 4
 			fish_sprite.frame = base_frame + anim_frame
 

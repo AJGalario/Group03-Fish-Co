@@ -19,10 +19,10 @@ const ARENA_MAX_Y: float = 1020.0
 const SPEED_START: float = 210.0
 const SPEED_END: float = 440.0
 const INTERVAL_START: float = 1.05
-const INTERVAL_END: float = 0.45
+const INTERVAL_END: float = 0.80   # was 0.45 - slower spawns at the end
 const PATTERN_MID_UNLOCK: float = 0.20
-const PATTERN_LATE_UNLOCK: float = 0.45
-const DOUBLE_SPAWN_CHANCE_LATE: float = 0.40
+const PATTERN_LATE_UNLOCK: float = 0.60   # was 0.45
+const DOUBLE_SPAWN_CHANCE_LATE: float = 0.10   # was 0.40
 
 var debris_timer: float = 0.0
 var pattern_timer: float = 0.0
@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 		_spawn_debris_wave(progress)
 
 	pattern_timer += delta
-	if pattern_timer >= lerpf(2.8, 1.5, progress):
+	if pattern_timer >= lerpf(2.8, 2.3, progress):   # was 1.5 at the end
 		pattern_timer = 0.0
 		current_pattern = _pick_pattern(progress)
 
@@ -85,9 +85,13 @@ func _pick_pattern(progress: float) -> int:
 	var pool: Array = [0, 1]
 	if progress >= PATTERN_MID_UNLOCK:
 		pool.append(2)
-		pool.append(4)
 	if progress >= PATTERN_LATE_UNLOCK:
+		# Late game favours the lighter patterns (single / drifter); the
+		# full-height gate wall (4) is now only an occasional mid-game surprise.
 		pool.append(3)
+		pool.append(0)
+	elif progress >= PATTERN_MID_UNLOCK:
+		pool.append(4)
 	return pool[randi() % pool.size()]
 
 func _random_living_fish_y() -> float:
@@ -142,9 +146,10 @@ func _spawn_debris_scene() -> void:
 			var lanes: int = 7
 			var gap_a: int = randi() % lanes
 			var gap_b: int = (gap_a + 2 + (randi() % 3)) % lanes
+			var gap_c: int = (gap_a + gap_b + 3) % lanes   # third gap = easier to read
 			var lane_step: float = (ARENA_MAX_Y - ARENA_MIN_Y) / float(lanes - 1)
 			for i in range(lanes):
-				if i == gap_a or i == gap_b:
+				if i == gap_a or i == gap_b or i == gap_c:
 					continue
 				var d: SinkingDebris = DebrisScene.instantiate() as SinkingDebris
 				d.position = Vector2(spawn_x, ARENA_MIN_Y + i * lane_step)

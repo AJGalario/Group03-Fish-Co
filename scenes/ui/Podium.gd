@@ -122,9 +122,9 @@ func _build_scene() -> void:
 		sp.hframes = 16
 		sp.vframes = 24
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sp.frame = (w.player_id % 4) * 16
+		sp.frame = w.get_skin_frame()
 		sp.scale = Vector2(-5.5, 5.5)  # face right toward the family's fishbowl
-		sp.modulate = w.get_color().lerp(Color.WHITE, 0.3)
+		sp.modulate = Color.WHITE
 		var offset_x: float = (i - (winners.size() - 1) * 0.5) * 110.0
 		sp.position = Vector2(960.0 + offset_x, 830.0)
 		sp.z_index = 4
@@ -171,7 +171,7 @@ func _process(_delta: float) -> void:
 	for i in range(fish_sprites.size()):
 		var sp: Sprite2D = fish_sprites[i]
 		if is_instance_valid(sp):
-			var row: int = (winners[i].player_id % 4) * 16
+			var row: int = winners[i].get_skin_frame()
 			sp.frame = row + (int(t * 7.0) % 4)
 
 func _run_ceremony() -> void:

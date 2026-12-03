@@ -9,6 +9,10 @@ extends Node2D
 ##   â€¢ Shared completion state and progression unlocking
 
 const BUBBLE_TEXTURE := preload("res://assets/generated/ui_bubble.png")
+const COOP_BG_TEXTURE: Texture2D = preload("res://assets/_cc0_staging/oga_underwater_bg/background2.png")
+
+## Source pixels per second the reef background drifts sideways (it tiles seamlessly).
+const BG_SCROLL_SPEED: float = 22.0
 const CoopFishScript := preload("res://scenes/coop/CoopFish.gd")
 const CoopHUDScene := preload("res://scenes/coop/CoopHUD.tscn")
 
@@ -20,6 +24,8 @@ const CoopHUDScene := preload("res://scenes/coop/CoopHUD.tscn")
 var _fish_nodes: Array[CharacterBody2D] = []
 var _is_cleared: bool = false
 var _clear_dialog: CanvasLayer
+var _bg_sprite: Sprite2D
+var _bg_scroll: float = 0.0
 
 @onready var hud: CanvasLayer = get_node_or_null("HUD")
 @onready var exit_zone: ExitZone = get_node_or_null("ExitZone")
@@ -52,14 +58,21 @@ func _build_coop_ambience() -> void:
 	if not show_ambient_background:
 		return
 
-	# Distinct Emerald Lagoon & Bioluminescent Teal background
-	var bg = ColorRect.new()
-	bg.name = "Background"
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.size = Vector2(1920, 1080)
-	bg.color = Color(0.02, 0.16, 0.22, 1.0)
-	bg.z_index = -20
-	add_child(bg)
+	# Co-op backdrop: seamless underwater reef (oga_underwater_bg/background2.png).
+	# Scaled so the 1600px-tall art fills the 1080px screen, then drifted slowly sideways.
+	var view_h: float = 1080.0
+	var bg_scale: float = view_h / float(COOP_BG_TEXTURE.get_height())
+	_bg_sprite = Sprite2D.new()
+	_bg_sprite.name = "Background"
+	_bg_sprite.texture = COOP_BG_TEXTURE
+	_bg_sprite.centered = false
+	_bg_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_bg_sprite.region_enabled = true
+	_bg_sprite.region_rect = Rect2(0.0, 0.0, 1920.0 / bg_scale, float(COOP_BG_TEXTURE.get_height()))
+	_bg_sprite.scale = Vector2(bg_scale, bg_scale)
+	_bg_sprite.modulate = Color(0.86, 0.92, 0.96)  # a touch darker so plates/gates stay readable
+	_bg_sprite.z_index = -20
+	add_child(_bg_sprite)
 
 	# Ambient Seafoam Bubbles
 	var bubbles_layer = Control.new()
@@ -70,6 +83,13 @@ func _build_coop_ambience() -> void:
 	add_child(bubbles_layer)
 	if BUBBLE_TEXTURE:
 		UIHelpers.spawn_bubbles(bubbles_layer, BUBBLE_TEXTURE, 14, Vector2(1920, 1080))
+
+func _process(delta: float) -> void:
+	if _bg_sprite:
+		_bg_scroll = fmod(_bg_scroll + BG_SCROLL_SPEED * delta, float(COOP_BG_TEXTURE.get_width()))
+		var r: Rect2 = _bg_sprite.region_rect
+		r.position.x = _bg_scroll
+		_bg_sprite.region_rect = r
 
 func _setup_hud() -> void:
 	if not hud:
