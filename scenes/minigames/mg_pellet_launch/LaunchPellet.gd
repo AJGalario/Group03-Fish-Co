@@ -16,8 +16,7 @@ var tank_min_x: float = 100.0
 var tank_max_x: float = 1820.0
 
 var _is_collected: bool = false
-var _visual: ColorRect
-var _glow: ColorRect
+var _visual: Sprite2D
 
 func _ready() -> void:
 	bob_offset = randf() * TAU
@@ -35,19 +34,12 @@ func _build_visuals() -> void:
 	col.shape = shape
 	add_child(col)
 
-	var outer_size: float = 24.0 if not is_golden else 34.0
-	_visual = ColorRect.new()
-	_visual.size = Vector2(outer_size, outer_size)
-	_visual.position = Vector2(-outer_size * 0.5, -outer_size * 0.5)
-	_visual.color = Color(1.0, 0.82, 0.2) if not is_golden else Color(1.0, 0.45, 0.15)
+	# Gold coin sprite (golden pellets are bigger and glow warmer)
+	var coin_px: float = 30.0 if not is_golden else 42.0
+	_visual = SpriteLib.make_coin(coin_px)
+	if is_golden:
+		_visual.modulate = Color(1.0, 0.8, 0.55)
 	add_child(_visual)
-
-	var inner_size: float = 10.0 if not is_golden else 16.0
-	_glow = ColorRect.new()
-	_glow.size = Vector2(inner_size, inner_size)
-	_glow.position = Vector2(-inner_size * 0.5, -inner_size * 0.5)
-	_glow.color = Color(1.0, 1.0, 0.85) if not is_golden else Color(1.0, 0.95, 0.5)
-	add_child(_glow)
 
 func _process(delta: float) -> void:
 	if _is_collected:

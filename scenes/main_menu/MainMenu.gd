@@ -66,9 +66,8 @@ func _build_shop_backdrop() -> void:
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sp.hframes = 16
 		sp.vframes = 24
-		sp.frame = (i % 4) * 16
-		var col: Color = PlayerData.PLAYER_COLORS[i % PlayerData.PLAYER_COLORS.size()]
-		sp.modulate = col.lerp(Color.WHITE, 0.3)
+		sp.frame = PlayerData.skin_base_frame(PlayerData.DEFAULT_SKINS[i % PlayerData.DEFAULT_SKINS.size()])
+		sp.modulate = Color.WHITE
 		var sc: float = randf_range(1.6, 2.1)
 		var dir: float = 1.0 if i % 2 == 0 else -1.0
 		sp.scale = Vector2(-sc if dir > 0 else sc, sc)
@@ -79,7 +78,7 @@ func _build_shop_backdrop() -> void:
 			"vx": dir * randf_range(55.0, 95.0),
 			"base_y": sp.position.y,
 			"phase": randf() * TAU,
-			"row": (i % 4) * 16,
+			"row": PlayerData.skin_base_frame(PlayerData.DEFAULT_SKINS[i % PlayerData.DEFAULT_SKINS.size()]),
 			"scale": sc
 		})
 

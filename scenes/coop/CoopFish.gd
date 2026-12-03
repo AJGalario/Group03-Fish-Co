@@ -22,7 +22,7 @@ var _sprite: Sprite2D
 var _name_label: Label
 
 const SKIN_ROW_OFFSETS: Array[int] = [0, 16, 32, 48]
-const SKIN_DIR_MULT: Array[float] = [1.0, 1.0, -1.0, 1.0]
+const SKIN_DIR_MULT: Array[float] = [1.0, 1.0, 1.0, 1.0]  # all swim rows face the same way (P3 used to be flipped to hide a sideways sprite row)
 
 func _ready() -> void:
 	add_to_group("fish")
@@ -31,6 +31,11 @@ func _ready() -> void:
 
 	_input_prefix = "p%d_" % (player_id + 1)
 	_build_visuals()
+
+## First swim frame of this player's chosen colour (see PlayerData.skin_base_frame).
+func _skin_base() -> int:
+	var pd: PlayerData = GameManager.get_player_data(player_id)
+	return pd.get_skin_frame() if pd else PlayerData.skin_base_frame(PlayerData.DEFAULT_SKINS[player_id % PlayerData.DEFAULT_SKINS.size()])
 
 func _build_visuals() -> void:
 	# Physics collision circle
@@ -47,9 +52,9 @@ func _build_visuals() -> void:
 	_sprite.hframes = 16
 	_sprite.vframes = 24
 	var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
-	_sprite.frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
+	_sprite.frame = _skin_base()
 	_sprite.scale = Vector2(2.8 * dm, 2.8)
-	_sprite.modulate = player_color.lerp(Color.WHITE, 0.35)
+	_sprite.modulate = Color.WHITE
 	add_child(_sprite)
 
 	# Clean floating name label (no "MOVE TO CLAIM!" or giant box)
@@ -76,7 +81,7 @@ func stun(duration: float = 1.0, knockback: Vector2 = Vector2.ZERO) -> void:
 	if _sprite:
 		var tw := create_tween()
 		tw.tween_property(_sprite, "modulate", Color(1.0, 0.35, 0.35, 0.8), 0.1)
-		tw.tween_property(_sprite, "modulate", player_color.lerp(Color.WHITE, 0.35), duration - 0.1)
+		tw.tween_property(_sprite, "modulate", Color.WHITE, duration - 0.1)
 
 func _physics_process(delta: float) -> void:
 	if is_stunned:
@@ -124,7 +129,7 @@ func _animate_swim() -> void:
 	elif velocity.x < -15.0:
 		_sprite.scale.x = 2.8 * dm
 
-	var base_frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
+	var base_frame = _skin_base()
 	if velocity.length_squared() > 400.0:
 		_sprite.frame = base_frame + (int(Time.get_ticks_msec() / 130.0) % 4)
 	else:

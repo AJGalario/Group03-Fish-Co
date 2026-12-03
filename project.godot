@@ -16,6 +16,10 @@ config/version="0.1.0"
 run/main_scene="res://scenes/main_menu/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
+[audio]
+
+buses/default_bus_layout="uid://c6qabusk2v8"
+
 [autoload]
 
 AudioManager="*res://autoloads/AudioManager.gd"

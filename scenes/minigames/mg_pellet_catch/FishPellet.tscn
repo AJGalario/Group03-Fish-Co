@@ -1,9 +1,14 @@
-[gd_scene format=3 uid="uid://cpelletflake1"]
+[gd_scene load_steps=5 format=3 uid="uid://cpelletflake1"]
 
 [ext_resource type="Script" path="res://scenes/minigames/mg_pellet_catch/FishPellet.gd" id="1_pellet"]
+[ext_resource type="Texture2D" path="res://assets/fishing_icon_pack/objects.png" id="2_objs"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_flake"]
 radius = 16.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coin"]
+atlas = ExtResource("2_objs")
+region = Rect2(64, 64, 32, 32)
 
 [node name="FishPellet" type="Area2D"]
 collision_layer = 0
@@ -13,16 +18,7 @@ script = ExtResource("1_pellet")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_flake")
 
-[node name="Visual" type="ColorRect" parent="."]
-offset_left = -12.0
-offset_top = -12.0
-offset_right = 12.0
-offset_bottom = 12.0
-color = Color(1, 0.85, 0.25, 1)
-
-[node name="InnerSparkle" type="ColorRect" parent="."]
-offset_left = -4.0
-offset_top = -4.0
-offset_right = 4.0
-offset_bottom = 4.0
-color = Color(1, 1, 0.8, 1)
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(1.0, 1.0)
+texture = SubResource("AtlasTexture_coin")

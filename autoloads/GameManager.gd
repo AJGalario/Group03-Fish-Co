@@ -15,6 +15,10 @@ var human_player_count: int = 2
 var current_round: int = 0
 var coop_highest_unlocked_level: int = 1
 
+# Colour (skin) chosen by each human in the lobby: player_id -> PlayerData skin index.
+# Survives setup_local_players() rebuilds so a chosen colour is not lost.
+var skin_choices: Dictionary = {}
+
 # Last completed round summary (read by RoundResults)
 var last_round_ranks: Array = []
 var last_round_points: Dictionary = {}   # player_id -> points earned this round
@@ -66,6 +70,7 @@ func setup_local_players(human_count: int = -1) -> void:
 		p.peer_id = 1
 		p.player_name = names[i % names.size()]
 		p.character_skin = i
+		p.skin_index = int(skin_choices.get(i, -1))
 		p.is_local_controlled = true
 		p.is_bot = false
 		players.append(p)
@@ -244,3 +249,36 @@ func get_player_data(player_id: int) -> PlayerData:
 		if p.player_id == player_id:
 			return p
 	return null
+
+# --- FISH COLOUR CUSTOMISATION ---
+
+## Skin indices not currently worn by any player other than `except_pid`.
+func get_available_skins(except_pid: int = -1) -> Array[int]:
+	var taken: Array[int] = []
+	for p in players:
+		if p.player_id != except_pid:
+			taken.append(p.get_skin())
+	var free: Array[int] = []
+	for k in range(PlayerData.SKIN_COUNT):
+		if not taken.has(k):
+			free.append(k)
+	return free
+
+## Moves a player to the next colour nobody else is using. Returns the new skin index.
+func cycle_player_skin(pid: int) -> int:
+	var pd: PlayerData = get_player_data(pid)
+	if pd == null:
+		return -1
+	var free: Array[int] = get_available_skins(pid)
+	if free.is_empty():
+		return pd.get_skin()
+	var current: int = pd.get_skin()
+	var next_skin: int = free[0]
+	for step in range(1, PlayerData.SKIN_COUNT + 1):
+		var cand: int = (current + step) % PlayerData.SKIN_COUNT
+		if free.has(cand):
+			next_skin = cand
+			break
+	pd.skin_index = next_skin
+	skin_choices[pid] = next_skin
+	return next_skin

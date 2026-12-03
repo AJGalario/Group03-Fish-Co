@@ -40,6 +40,7 @@ const TARGET_FOOD_ON_SCREEN: int = 7
 var hazard_corals: Array = []
 var hazard_debris: Array = []
 var hazard_currents: Array = []
+var ride_turtles: Array = []   # decorative turtles drifting inside the current zones
 var urchin_hazard: Area2D = null
 var urchin_dir: Vector2 = Vector2(1, 0.45)
 
@@ -179,7 +180,7 @@ func _spawn_food(is_golden: bool = false, at_pos: Vector2 = Vector2.INF) -> void
 
 	food.set_meta("is_golden", is_golden)
 	if is_golden:
-		food.modulate = Color(1.0, 0.85, 0.15, 1.0)
+		food.modulate = Color(1.35, 1.1, 0.6, 1.0)   # brighter, warmer coin
 		food.scale = Vector2(1.45, 1.45)
 
 	food.body_entered.connect(_on_food_eaten.bind(food))
@@ -213,26 +214,36 @@ func _apply_size(pid: int) -> void:
 # --- HAZARDS ---
 
 func _build_hazards() -> void:
-	# 3 sharp coral spikes around the arena
-	var coral_positions: Array = [Vector2(960, 190), Vector2(320, 930), Vector2(1600, 930)]
-	for pos in coral_positions:
-		var coral: Area2D = _make_hazard_body(Vector2(74, 48), Color(0.9, 0.3, 0.25))
+	# 3 red octopuses guarding the arena (were red coral squares)
+	var octo_positions: Array = [Vector2(960, 190), Vector2(320, 930), Vector2(1600, 930)]
+	for pos in octo_positions:
+		var octo: AnimSprite = SpriteLib.make_creature(SpriteLib.Creature.OCTOPUS, 1.9)
+		octo.name = "Creature"
+		var coral: Area2D = _make_hazard_body(Vector2(60, 66), Color(0.9, 0.3, 0.25), false, octo)
 		coral.position = pos
 		coral.body_entered.connect(_on_coral_hit)
 		hazard_container.add_child(coral)
 		hazard_corals.append(coral)
 
-	# 2 drifting debris chunks that float across the arena and knock fish back
+	# 2 drifting pieces of junk that float across the arena and knock fish back
+	# (were brown rock squares) - random object, spins according to its shape
 	for i in range(2):
-		var debris: Area2D = _make_hazard_body(Vector2(62, 62), Color(0.45, 0.4, 0.35))
+		var item: Dictionary = SpriteLib.pick_debris_item()
+		var junk: Sprite2D = SpriteLib.make_debris_sprite(item, 70.0)
+		junk.name = "Junk"
+		var hit: float = 70.0 * float(item["radius"])
+		var debris: Area2D = _make_hazard_body(Vector2(hit, hit), Color(0.45, 0.4, 0.35), false, junk)
 		debris.position = Vector2(randf_range(400.0, 1500.0), randf_range(250.0, 800.0))
 		debris.set_meta("drift", Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized() * randf_range(80.0, 140.0))
+		debris.set_meta("spin", SpriteLib.debris_spin(item))
 		debris.body_entered.connect(_on_debris_hit.bind(debris))
 		hazard_container.add_child(debris)
 		hazard_debris.append(debris)
 
-	# Patrolling central Sea Urchin that keeps players moving
-	urchin_hazard = _make_hazard_body(Vector2(68, 68), Color(0.68, 0.2, 0.68))
+	# Patrolling central purple squid that keeps players moving (was the purple urchin square)
+	var squid: AnimSprite = SpriteLib.make_creature(SpriteLib.Creature.SQUID, 2.2)
+	squid.name = "Creature"
+	urchin_hazard = _make_hazard_body(Vector2(46, 70), Color(0.68, 0.2, 0.68), false, squid)
 	urchin_hazard.position = Vector2(960, 540)
 	urchin_hazard.body_entered.connect(_on_urchin_hit)
 	hazard_container.add_child(urchin_hazard)
@@ -247,7 +258,17 @@ func _build_hazards() -> void:
 		hazard_container.add_child(current)
 		hazard_currents.append(current)
 
-func _make_hazard_body(shape_size: Vector2, color: Color, sensor_only: bool = false) -> Area2D:
+		# Green turtles ride the currents (purely visual - they never hurt anyone)
+		for t in range(2):
+			var turtle: AnimSprite = SpriteLib.make_creature(SpriteLib.Creature.TURTLE, 1.6)
+			turtle.position = Vector2(randf_range(-110.0, 110.0), -90.0 + t * 180.0 + randf_range(-30.0, 30.0))
+			turtle.flip_h = push_x < 0.0
+			turtle.set_meta("dir", push_x)
+			turtle.set_meta("speed", randf_range(45.0, 80.0))
+			current.add_child(turtle)
+			ride_turtles.append(turtle)
+
+func _make_hazard_body(shape_size: Vector2, color: Color, sensor_only: bool = false, visual_node: Node2D = null) -> Area2D:
 	var area: Area2D = Area2D.new()
 	area.collision_layer = 0
 	area.collision_mask = 2
@@ -256,12 +277,16 @@ func _make_hazard_body(shape_size: Vector2, color: Color, sensor_only: bool = fa
 	rect.size = shape_size
 	shape.shape = rect
 	area.add_child(shape)
-	var visual: ColorRect = ColorRect.new()
-	visual.position = -shape_size / 2.0
-	visual.size = shape_size
-	visual.color = color
-	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	area.add_child(visual)
+	if visual_node != null:
+		area.add_child(visual_node)
+	else:
+		# Plain tinted rectangle (used by the translucent current zones)
+		var visual: ColorRect = ColorRect.new()
+		visual.position = -shape_size / 2.0
+		visual.size = shape_size
+		visual.color = color
+		visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		area.add_child(visual)
 	if sensor_only:
 		area.monitoring = true
 	return area
@@ -344,6 +369,7 @@ func _physics_process(delta: float) -> void:
 	for debris in hazard_debris:
 		var drift: Vector2 = debris.get_meta("drift", Vector2.ZERO)
 		debris.position += drift * delta
+		debris.rotation += float(debris.get_meta("spin", 1.0)) * delta
 		if debris.position.x < 120.0 or debris.position.x > 1800.0:
 			drift.x = -drift.x
 			debris.set_meta("drift", drift)
@@ -354,11 +380,22 @@ func _physics_process(delta: float) -> void:
 	# Patrol central Sea Urchin
 	if urchin_hazard:
 		urchin_hazard.position += urchin_dir * 165.0 * delta
-		urchin_hazard.rotation += 2.2 * delta
+		var squid_sprite: Sprite2D = urchin_hazard.get_node_or_null("Creature")
+		if squid_sprite:
+			squid_sprite.flip_h = urchin_dir.x > 0.0
 		if urchin_hazard.position.x < 340.0 or urchin_hazard.position.x > 1580.0:
 			urchin_dir.x = -urchin_dir.x
 		if urchin_hazard.position.y < 230.0 or urchin_hazard.position.y > 850.0:
 			urchin_dir.y = -urchin_dir.y
+
+	# Turtles cruise along with their current and wrap around inside its zone
+	for turtle in ride_turtles:
+		if is_instance_valid(turtle):
+			turtle.position.x += float(turtle.get_meta("dir", 1.0)) * float(turtle.get_meta("speed", 50.0)) * delta
+			if turtle.position.x > 150.0:
+				turtle.position.x = -150.0
+			elif turtle.position.x < -150.0:
+				turtle.position.x = 150.0
 
 	# Water currents
 	for current in hazard_currents:

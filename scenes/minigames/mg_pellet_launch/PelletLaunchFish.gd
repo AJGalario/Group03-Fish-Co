@@ -54,12 +54,17 @@ var bot_action_timer: float = 0.0
 var bot_dive_intent: bool = true
 
 const SKIN_ROW_OFFSETS: Array[int] = [0, 16, 32, 48]
-const SKIN_DIR_MULT: Array[float] = [1.0, 1.0, -1.0, 1.0]
+const SKIN_DIR_MULT: Array[float] = [1.0, 1.0, 1.0, 1.0]  # all swim rows face the same way (P3 used to be flipped to hide a sideways sprite row)
 
 func _ready() -> void:
 	add_to_group("fish")
 	input_prefix = "p%d_" % (player_id + 1)
 	_build_visuals()
+
+## First swim frame of this player's chosen colour (see PlayerData.skin_base_frame).
+func _skin_base() -> int:
+	var pd: PlayerData = GameManager.get_player_data(player_id)
+	return pd.get_skin_frame() if pd else PlayerData.skin_base_frame(PlayerData.DEFAULT_SKINS[player_id % PlayerData.DEFAULT_SKINS.size()])
 
 func _build_visuals() -> void:
 	var col = CollisionShape2D.new()
@@ -74,9 +79,9 @@ func _build_visuals() -> void:
 	_sprite.hframes = 16
 	_sprite.vframes = 24
 	var dm: float = SKIN_DIR_MULT[player_id % SKIN_DIR_MULT.size()]
-	_sprite.frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
+	_sprite.frame = _skin_base()
 	_sprite.scale = Vector2(-3.0 * dm, 3.0)
-	_sprite.modulate = player_color.lerp(Color.WHITE, 0.3)
+	_sprite.modulate = Color.WHITE
 	add_child(_sprite)
 
 	_name_label = Label.new()
@@ -249,7 +254,7 @@ func _process_stun_state(delta: float) -> void:
 	# Comedic wobble and flashing
 	_sprite.rotation = sin(Time.get_ticks_msec() / 70.0) * 0.35
 	var flash_val = (sin(Time.get_ticks_msec() / 90.0) * 0.5) + 0.5
-	_sprite.modulate = Color(1.0, 0.65, 0.65).lerp(player_color.lerp(Color.WHITE, 0.3), flash_val)
+	_sprite.modulate = Color(1.0, 0.65, 0.65).lerp(Color.WHITE, flash_val)
 
 	if stun_timer <= 0.0:
 		# Clear stun
@@ -257,7 +262,7 @@ func _process_stun_state(delta: float) -> void:
 			_stun_badge.visible = false
 		if _dizzy_stars:
 			_dizzy_stars.visible = false
-		_sprite.modulate = player_color.lerp(Color.WHITE, 0.3)
+		_sprite.modulate = Color.WHITE
 		_sprite.rotation = 0.0
 		_show_floating_text("RECOVERED!", Color(0.4, 0.9, 1.0))
 
@@ -450,10 +455,10 @@ func _animate_visuals(delta: float) -> void:
 			target_angle = clampf(trajectory_angle, -0.6, 0.6)
 
 		_sprite.rotation = lerp_angle(_sprite.rotation, target_angle, delta * 12.0)
-		_sprite.frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()] + 2
+		_sprite.frame = _skin_base() + 2
 	elif stun_timer <= 0.0:
 		# Underwater visual animation
-		var base_frame = SKIN_ROW_OFFSETS[player_id % SKIN_ROW_OFFSETS.size()]
+		var base_frame = _skin_base()
 		if is_charging:
 			# Charging squash and vibration
 			var squish = 1.0 + sin(Time.get_ticks_msec() / 40.0) * (0.08 * charge_level)
