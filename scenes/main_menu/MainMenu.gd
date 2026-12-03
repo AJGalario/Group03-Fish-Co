@@ -120,7 +120,7 @@ func _build_title() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	bv.add_child(subtitle)
 
-	var tagline: Label = UIHelpers.make_sub_label("Outswim rival tankmates in the pet shop to get adopted by a family!", 20, UIHelpers.MIST)
+	var tagline: Label = UIHelpers.make_sub_label("Outswim rival tankmates in the pet shop to get adopted by a family or swim as allies and solve through puzzles!", 20, UIHelpers.MIST)
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	tagline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tagline.custom_minimum_size = Vector2(600, 0)

@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://cb54vyh3qm541"]
 
 [ext_resource type="Script" uid="uid://coq7yr31xpayj" path="res://scenes/main_menu/MainMenu.gd" id="1_menu"]
-[ext_resource type="Theme" uid="uid://dsn3b1ay21xmr" path="res://ui/theme/FishCoTheme.tres" id="2_theme"]
-[ext_resource type="AudioStream" path="res://bg music/Menu.wav" id="3_bgm"]
-[ext_resource type="Script" path="res://systems/audio/SceneAudio.gd" id="4_audio"]
+[ext_resource type="Theme" uid="uid://316nsy7uqpiy" path="res://ui/theme/FishCoTheme.tres" id="2_theme"]
+[ext_resource type="AudioStream" uid="uid://dpmttb2uklcjb" path="res://bg music/Menu.wav" id="3_bgm"]
+[ext_resource type="Script" uid="uid://duv04j18cmbhp" path="res://systems/audio/SceneAudio.gd" id="4_audio"]
 
 [node name="MainMenu" type="Control" unique_id=513475656]
 layout_mode = 3
@@ -15,6 +15,6 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
 
-[node name="SceneAudio" type="Node" parent="."]
+[node name="SceneAudio" type="Node" parent="." unique_id=551808618]
 script = ExtResource("4_audio")
 bgm_stream = ExtResource("3_bgm")
