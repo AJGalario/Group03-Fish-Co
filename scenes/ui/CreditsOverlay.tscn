@@ -46,11 +46,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(1100, 0)
 layout_mode = 0
 offset_left = 410.0
-offset_top = 1080.0
+offset_top = 780.0
 offset_right = 1510.0
-offset_bottom = 2250.0
+offset_bottom = 1950.0
 theme_override_constants/separation = 26
-alignment = 1
 
 [node name="GameTitle" type="Label" parent="ClipArea/ScrollBox"]
 layout_mode = 2

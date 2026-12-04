@@ -11,6 +11,7 @@ const BUBBLE_TEXTURE := preload("res://assets/generated/ui_bubble.png")
 @onready var bubbles_layer: Control = $BubblesLayer
 
 var _is_rolling: bool = false
+var _scroll_y: float = 780.0
 var _end_y: float = -1200.0
 
 func _ready() -> void:
@@ -34,16 +35,19 @@ func start_credits() -> void:
 		var view_h: float = get_viewport_rect().size.y
 		if view_h <= 0.0:
 			view_h = 1080.0
-		scroll_box.position.y = view_h * 0.78
+		_scroll_y = view_h * 0.72
+		scroll_box.offset_top = _scroll_y
+		scroll_box.position.y = _scroll_y
 	_is_rolling = true
 
 func _process(delta: float) -> void:
 	if not visible or not _is_rolling or not scroll_box:
 		return
-	scroll_box.position.y -= scroll_speed * delta
+	_scroll_y -= scroll_speed * delta
+	scroll_box.position.y = _scroll_y
 	var content_h: float = maxf(scroll_box.size.y, 1100.0)
 	_end_y = -content_h - 60.0
-	if scroll_box.position.y <= _end_y:
+	if _scroll_y <= _end_y:
 		close_credits()
 
 func _input(event: InputEvent) -> void:
