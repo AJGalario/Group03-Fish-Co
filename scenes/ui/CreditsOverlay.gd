@@ -12,12 +12,14 @@ const BUBBLE_TEXTURE := preload("res://assets/generated/ui_bubble.png")
 @onready var bubbles_layer: Control = $BubblesLayer
 
 var _is_rolling: bool = false
-var _scroll_y: float = 380.0
+var _start_y: float = 0.0
 var _end_y: float = -1200.0
 var _loop_pause_timer: float = 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if scroll_box:
+		_start_y = scroll_box.position.y
 	if bubbles_layer and BUBBLE_TEXTURE:
 		UIHelpers.spawn_bubbles(bubbles_layer, BUBBLE_TEXTURE, 14, Vector2(1920, 1080))
 	if skip_hint:
@@ -35,12 +37,7 @@ func start_credits() -> void:
 
 	_loop_pause_timer = 0.0
 	if scroll_box:
-		var view_h: float = get_viewport_rect().size.y
-		if view_h <= 0.0:
-			view_h = 1080.0
-		_scroll_y = view_h * 0.32
-		scroll_box.offset_top = _scroll_y
-		scroll_box.position.y = _scroll_y
+		scroll_box.position.y = _start_y
 	_is_rolling = true
 
 func _process(delta: float) -> void:
@@ -49,19 +46,13 @@ func _process(delta: float) -> void:
 	if _loop_pause_timer > 0.0:
 		_loop_pause_timer -= delta
 		if _loop_pause_timer <= 0.0:
-			var view_h: float = get_viewport_rect().size.y
-			if view_h <= 0.0:
-				view_h = 1080.0
-			_scroll_y = view_h * 0.88
-			scroll_box.offset_top = _scroll_y
-			scroll_box.position.y = _scroll_y
+			scroll_box.position.y = _start_y
 		return
 
-	_scroll_y -= scroll_speed * delta
-	scroll_box.position.y = _scroll_y
+	scroll_box.position.y -= scroll_speed * delta
 	var content_h: float = maxf(scroll_box.size.y, 1100.0)
 	_end_y = -content_h - 60.0
-	if _scroll_y <= _end_y:
+	if scroll_box.position.y <= _end_y:
 		_loop_pause_timer = loop_interval
 
 func _input(event: InputEvent) -> void:
