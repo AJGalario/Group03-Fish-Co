@@ -129,12 +129,6 @@ theme_override_font_sizes/font_size = 20
 button_pressed = true
 text = "Directional Combo Duel"
 
-[node name="CheckFlappy" type="CheckBox" parent="Panel/Margin/VBox/MinigameBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-button_pressed = true
-text = "Flappy Fish"
-
 [node name="CheckDebris" type="CheckBox" parent="Panel/Margin/VBox/MinigameBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20

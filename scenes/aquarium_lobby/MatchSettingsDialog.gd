@@ -10,7 +10,6 @@ signal config_discarded
 
 # Minigame Checkboxes
 @onready var check_typing: CheckBox = $Panel/Margin/VBox/MinigameBox/CheckTyping
-@onready var check_flappy: CheckBox = $Panel/Margin/VBox/MinigameBox/CheckFlappy
 @onready var check_debris: CheckBox = $Panel/Margin/VBox/MinigameBox/CheckDebris
 @onready var check_pellet: CheckBox = $Panel/Margin/VBox/MinigameBox/CheckPellet
 @onready var check_puffer: CheckBox = $Panel/Margin/VBox/MinigameBox/CheckPuffer
@@ -72,8 +71,6 @@ func _load_config_into_ui(cfg: MatchConfig) -> void:
 	
 	if check_typing:
 		check_typing.button_pressed = "res://scenes/minigames/mg_typing_race/DirectionalCombo.tscn" in cfg.enabled_minigames
-	if check_flappy:
-		check_flappy.button_pressed = "res://scenes/minigames/mg_flappy_fish/FlappyFish.tscn" in cfg.enabled_minigames
 	if check_debris:
 		check_debris.button_pressed = "res://scenes/minigames/mg_debris_dash/DebrisDash.tscn" in cfg.enabled_minigames
 	if check_pellet:
@@ -102,8 +99,6 @@ func _on_save_pressed() -> void:
 	var selected_games: Array[String] = []
 	if check_typing and check_typing.button_pressed:
 		selected_games.append("res://scenes/minigames/mg_typing_race/DirectionalCombo.tscn")
-	if check_flappy and check_flappy.button_pressed:
-		selected_games.append("res://scenes/minigames/mg_flappy_fish/FlappyFish.tscn")
 	if check_debris and check_debris.button_pressed:
 		selected_games.append("res://scenes/minigames/mg_debris_dash/DebrisDash.tscn")
 	if check_pellet and check_pellet.button_pressed:

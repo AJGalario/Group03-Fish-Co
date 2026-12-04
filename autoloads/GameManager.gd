@@ -40,7 +40,6 @@ var previous_minigame_scene: String = ""
 # All possible VS Minigames
 var all_vs_minigames: Array[String] = [
 	"res://scenes/minigames/mg_typing_race/DirectionalCombo.tscn",
-	"res://scenes/minigames/mg_flappy_fish/FlappyFish.tscn",
 	"res://scenes/minigames/mg_debris_dash/DebrisDash.tscn",
 	"res://scenes/minigames/mg_pellet_catch/PelletCatch.tscn",
 	"res://scenes/minigames/mg_puffer_panic/PufferPanic.tscn",
