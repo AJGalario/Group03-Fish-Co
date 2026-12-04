@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://ui/theme/FishCoTheme.tres" id="2_theme"]
 
 [node name="CreditsOverlay" type="Control"]
+z_index = 200
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

@@ -24,21 +24,25 @@ func _ready() -> void:
 
 func start_credits() -> void:
 	visible = true
+	z_index = 200
+	move_to_front()
 	modulate.a = 0.0
 	var fade_in := create_tween()
-	fade_in.tween_property(self, "modulate:a", 1.0, 0.35)
+	fade_in.tween_property(self, "modulate:a", 1.0, 0.3)
 
 	if scroll_box:
-		scroll_box.position.y = 1080.0
-		await get_tree().process_frame
-		var content_h: float = maxf(scroll_box.size.y, 1100.0)
-		_end_y = -content_h - 60.0
+		var view_h: float = get_viewport_rect().size.y
+		if view_h <= 0.0:
+			view_h = 1080.0
+		scroll_box.position.y = view_h * 0.78
 	_is_rolling = true
 
 func _process(delta: float) -> void:
 	if not visible or not _is_rolling or not scroll_box:
 		return
 	scroll_box.position.y -= scroll_speed * delta
+	var content_h: float = maxf(scroll_box.size.y, 1100.0)
+	_end_y = -content_h - 60.0
 	if scroll_box.position.y <= _end_y:
 		close_credits()
 
